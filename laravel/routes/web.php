@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AdminMemberController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PaymentExportController;
 use App\Http\Controllers\SessionController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Livewire\AdminAttendance;
+use App\Livewire\AdminMembers;
 use App\Livewire\AdminPayments;
 use App\Livewire\AdminReports;
 use App\Livewire\MemberAttendance;
@@ -20,7 +23,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1');
 });
 
-Route::middleware(['auth', 'auth.session'])->group(function (): void {
+Route::middleware(['auth', EnsureAccountIsActive::class, 'auth.session'])->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/attendance', MemberAttendance::class)->name('attendance');
     Route::get('/profile', MemberProfile::class)->name('profile');
@@ -30,6 +33,8 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
     Route::get('/nutrition', MemberNutrition::class)->name('nutrition');
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {
         Route::get('/attendance', AdminAttendance::class)->name('attendance');
+        Route::get('/members', AdminMembers::class)->name('members');
+        Route::post('/members', [AdminMemberController::class, 'store'])->name('members.store');
         Route::get('/payments', AdminPayments::class)->name('payments');
         Route::get('/payments/export', PaymentExportController::class)->name('payments.export');
         Route::get('/reports', AdminReports::class)->name('reports');

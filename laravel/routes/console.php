@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Rules\BcryptPassword;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
@@ -15,7 +16,7 @@ Artisan::command('gym:create-user {--admin : Give the user administrator access}
     $validator = Validator::make($fields, [
         'name' => ['required', 'string', 'max:100'],
         'email' => ['required', 'email', 'max:255', 'unique:users'],
-        'password' => ['required', 'string', 'max:72', Password::min(12)],
+        'password' => ['bail', 'required', 'string', Password::min(12), new BcryptPassword],
     ]);
 
     if ($validator->fails()) {

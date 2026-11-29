@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,11 +23,13 @@ class SessionController
             'password' => ['required', 'string', 'max:255'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials + ['disabled_at' => null])) {
             throw ValidationException::withMessages(['email' => 'The email or password is incorrect.']);
         }
 
         $request->session()->regenerate();
+        $request->session()->put(EnsureAccountIsActive::SESSION_KEY, $request->user()->access_version);
+        $request->user()->forceFill(['last_login' => now()])->save();
 
         return redirect()->intended(route('attendance'));
     }

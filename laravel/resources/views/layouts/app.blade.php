@@ -18,6 +18,7 @@
             <a href="{{ route('nutrition') }}">Nutrition</a>
             <a href="{{ route('profile') }}">Profile</a>
             @can('access-admin')
+                <a href="{{ route('admin.members') }}">Members</a>
                 <a href="{{ route('admin.attendance') }}">Attendance roster</a>
                 <a href="{{ route('admin.payments') }}">Payments</a>
                 <a href="{{ route('admin.reports') }}">Reports</a>
