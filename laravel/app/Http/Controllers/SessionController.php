@@ -31,7 +31,7 @@ class SessionController
         $request->session()->put(EnsureAccountIsActive::SESSION_KEY, $request->user()->access_version);
         $request->user()->forceFill(['last_login' => now()])->save();
 
-        return redirect()->intended(route('attendance'));
+        return redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse

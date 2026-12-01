@@ -80,7 +80,7 @@ class AdminMembersTest extends TestCase
             ->get('/attendance')->assertRedirect('/login');
         $this->assertGuest();
 
-        $this->post('/login', $credentials)->assertRedirect('/attendance');
+        $this->post('/login', $credentials)->assertRedirect('/dashboard');
         $this->get('/attendance')->assertOk();
         $this->assertNotNull($member->fresh()->last_login);
     }

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Attendance;
 use App\Models\Payment;
+use App\Models\Sale;
 use App\Models\User;
 use App\Models\Workout;
 use Carbon\CarbonImmutable;
@@ -67,6 +68,9 @@ class AdminReports extends Component
                 'activeMembers' => $activeMembers,
                 'activeRate' => $memberTotal > 0 ? round($activeMembers * 100 / $memberTotal, 1) : 0,
             ],
+            'posTotals' => Sale::query()->where('created_at', '>=', $start)->where('created_at', '<', $end)
+                ->selectRaw('currency, COUNT(*) as sales, SUM(total_cents) as total')
+                ->groupBy('currency')->orderBy('currency')->toBase()->get(),
             'days' => $days,
             'topWorkouts' => $topWorkouts,
         ])->layout('layouts.app');

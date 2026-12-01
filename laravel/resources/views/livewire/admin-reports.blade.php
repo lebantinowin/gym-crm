@@ -12,7 +12,7 @@
         <section class="panel">
             <h2>Monthly summary</h2>
             <dl class="nutrition-totals">
-                <div><dt>Revenue</dt><dd>${{ number_format((float) $summary['revenue'], 2) }}</dd></div>
+                <div><dt>Membership revenue</dt><dd>${{ number_format((float) $summary['revenue'], 2) }}</dd></div>
                 <div><dt>Recorded payments</dt><dd>{{ $summary['payments'] }}</dd></div>
                 <div><dt>Members</dt><dd>{{ $summary['members'] }}</dd></div>
                 <div><dt>New members</dt><dd>{{ $summary['newMembers'] }}</dd></div>
@@ -22,7 +22,21 @@
             <p>The check-in rate counts members with at least one present check-in during the selected month.</p>
         </section>
 
-        <div class="workout-grid" style="margin-top: 1rem">
+        <section class="panel section-gap">
+            <h2>Point-of-sale totals</h2>
+            <table>
+                <thead><tr><th scope="col">Currency</th><th scope="col">Sales</th><th scope="col">Revenue</th></tr></thead>
+                <tbody>
+                    @forelse ($posTotals as $total)
+                        <tr><td>{{ $total->currency }}</td><td>{{ $total->sales }}</td><td>{{ number_format($total->total / 100, 2) }}</td></tr>
+                    @empty
+                        <tr><td colspan="3">No POS sales in this month.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </section>
+
+        <div class="workout-grid section-gap">
             <section class="panel">
                 <h2>Most logged workouts</h2>
                 <table>

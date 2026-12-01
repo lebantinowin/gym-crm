@@ -1,6 +1,6 @@
-# Gym CRM on Laravel
+# Gym management system
 
-The Laravel migration currently covers member sign-in, daily check-in, attendance history, the admin attendance roster, profile editing, password changes, workouts, journal, nutrition, and admin member management, payments, and reports.
+Laravel and Livewire power the gym operations dashboard, member portal, POS register, inventory, CRM pipeline, and site administration.
 
 ## Local setup
 
@@ -20,7 +20,7 @@ php artisan gym:create-user --admin
 php artisan gym:create-user
 ```
 
-The local XAMPP site runs at `http://localhost:8080/gym-crm/`. Its Apache directory contains the public rewrite rules, stylesheet, and a PHP entry point that loads this checkout's `public/index.php`. Keep the application, Composer dependencies, database configuration, and storage outside the web root. Refresh the Apache copy of `app.css` when the source stylesheet changes. The legacy XAMPP tree is backed up under `work/xampp-legacy-backup/gym-crm`.
+The installed XAMPP project lives at `C:/xampp/htdocs/gym-crm` and runs at `http://localhost:8080/gym-crm/`. Its root `.htaccess` routes requests to the public application and blocks private paths. Edit styles in `public/app.css`. The Git checkout is separate.
 
 ## Legacy import
 
@@ -41,6 +41,12 @@ Run `php artisan gym:create-user --admin` to create the first administrator. The
 An admin can record a member payment, filter the payment history by month, and download the selected month as CSV. Payment entry records transactions already received and retains the legacy dollar display.
 
 Monthly reports use the configured gym timezone. The member check-in rate measures members with at least one present check-in in the month against members registered by month-end.
+
+## Gym operations
+
+- **Inventory and Point of Sale** — Add products and adjust stock before checkout. Record in-person payments, attach an optional member, and print the receipt. Checkout saves item prices, applies stock changes atomically, and prevents duplicate sales on retry. Membership payments are reported separately.
+- **CRM Pipeline** — Track leads, stages, follow-up dates, contact notes, and related member accounts.
+- **Site Administration** — Set the name, accent and sidebar colors, logo, contact details, and POS currency. Currency changes apply to future sales.
 
 ## Tests
 
