@@ -320,3 +320,29 @@ $messages = $stmt->fetchAll();
     <?php include 'modal_logout.php'; ?>
 </body>
 </html>
+        // SSE for real-time updates
+        let eventSource;
+        function initSSE() {
+            if (eventSource) eventSource.close();
+            eventSource = new EventSource(`chat_sse.php?last_id=${lastMessageId}`);
+            
+            eventSource.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                if (msg.id > lastMessageId) {
+                    appendMessage(msg);
+                }
+            };
+
+            eventSource.onerror = () => {
+                console.warn('SSE connection lost. Reconnecting in 5s...');
+                eventSource.close();
+                setTimeout(initSSE, 5000);
+            };
+        }
+
+        initSSE();
+        document.addEventListener('DOMContentLoaded', scrollToBottom);
+    </script>
+    <?php include 'modal_logout.php'; ?>
+</body>
+</html>
