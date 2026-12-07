@@ -102,7 +102,10 @@ new class extends Component
         </section>
 
         <div class="lg:col-span-3 flex justify-end">
-            <button type="submit" class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"><span wire:loading.remove>Save settings</span><span wire:loading>Saving...</span></button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="save" class="flex min-w-32 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70">
+                <span wire:loading.remove wire:target="save">Save settings</span>
+                <span wire:loading wire:target="save" class="flex items-center gap-2"><span class="gms-spinner h-4 w-4 rounded-full border-2 border-white/30 border-t-white"></span>Saving...</span>
+            </button>
         </div>
     </form>
 </x-layouts.app>
