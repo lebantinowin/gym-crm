@@ -31,7 +31,7 @@ new class extends Component
         $this->receipt_footer = $settings['receipt_footer'] ?? 'Thank you for training with us.';
     }
 
-    public function save(): void
+    public function save(): mixed
     {
         $this->validate([
             'system_name' => 'required|string|max:100',
@@ -64,7 +64,8 @@ new class extends Component
         }
 
         session()->flash('success', 'System settings saved successfully.');
-        $this->dispatch('system-settings-updated', color: $this->system_color);
+
+        return redirect()->route('admin.settings');
     }
 };
 ?>

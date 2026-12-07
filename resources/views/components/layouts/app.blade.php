@@ -106,10 +106,6 @@
     }
     apply(saved);
     button.addEventListener('click', function () { const collapsed = !sidebar.classList.contains('sidebar-collapsed'); localStorage.setItem('gymSidebarCollapsed', String(collapsed)); apply(collapsed); });
-    window.addEventListener('system-settings-updated', function () { window.location.reload(); });
-    document.addEventListener('livewire:init', function () {
-        Livewire.on('system-settings-updated', function () { window.location.reload(); });
-    });
 })();
 </script>
 @livewireScripts
