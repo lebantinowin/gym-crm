@@ -72,7 +72,7 @@ new class extends Component
 
 <x-layouts.app>
     <div class="grid min-h-screen lg:grid-cols-[1fr_480px]">
-        <section class="hidden flex-col justify-between bg-slate-950 p-12 text-white lg:flex">
+        <section class="hidden flex-col justify-between p-12 text-white lg:flex" style="background-color: {{ $systemColor }}">
             <div class="flex items-center gap-3">
                 @if($systemLogo)<img src="{{ asset('storage/'.$systemLogo) }}" class="h-11 w-11 rounded-lg object-contain" alt="Logo">
                 @else<div class="flex h-11 w-11 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-dumbbell" style="color:{{ $systemColor }}"></i></div>@endif
