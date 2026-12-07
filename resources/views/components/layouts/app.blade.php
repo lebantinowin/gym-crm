@@ -78,18 +78,18 @@
                 <a href="{{ route('notifications') }}" class="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"><i class="fa-regular fa-bell"></i></a>
             </header>
             <main class="p-6">{{ $slot ?? '' }}</main>
+
+            <div wire:loading.delay.shortest class="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/15 backdrop-blur-[1px]">
+                <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-2xl">
+                    <span class="gms-spinner h-5 w-5 rounded-full border-2 border-slate-200 border-t-slate-700"></span>
+                    <div><p class="text-sm font-bold text-slate-900">Processing</p><p class="text-xs text-slate-500">Please wait...</p></div>
+                </div>
+            </div>
         </div>
     </div>
 @else
     <main class="min-h-screen">{{ $slot ?? '' }}</main>
 @endauth
-
-<div x-data="{ open: false }" x-show="open" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30" style="display: none;">
-    <div class="flex flex-col items-center justify-center rounded-lg bg-white p-4 text-center shadow-lg">
-        <div class="gms-spinner mb-2 h-10 w-10 rounded-full border-4 border-t-transparent border-blue-500"></div>
-        <p class="text-sm font-semibold text-slate-700">Processing, please wait...</p>
-    </div>
-</div>
 
 <script>
 (function () {
@@ -111,22 +111,7 @@
         Livewire.on('system-settings-updated', function () { window.location.reload(); });
     });
 })();
-
-document.addEventListener('livewire:load', function () {
-    Livewire.on('startLoading', () => { document.querySelector('[x-data]').__x.$data.open = true; });
-    Livewire.on('stopLoading', () => { document.querySelector('[x-data]').__x.$data.open = false; });
-});
 </script>
 @livewireScripts
-
-<div wire:loading.delay.shortest class="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/15 backdrop-blur-[1px]">
-    <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-2xl">
-        <span class="gms-spinner h-5 w-5 rounded-full border-2 border-slate-200 border-t-slate-700"></span>
-        <div>
-            <p class="text-sm font-bold text-slate-900">Processing</p>
-            <p class="text-xs text-slate-500">Please wait...</p>
-        </div>
-    </div>
-</div>
 </body>
 </html>
