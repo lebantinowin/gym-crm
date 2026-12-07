@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Attendance extends Model
 {
+    protected $table = 'attendance';
+
     public $timestamps = false;
 
     protected $fillable = ['user_id', 'date', 'attended'];
