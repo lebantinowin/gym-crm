@@ -11,7 +11,10 @@ new class extends Component
     public function addEntry(): void
     {
         $this->validate(['mood' => 'required|max:10', 'notes' => 'nullable|max:2000']);
-        MoodCheckin::create(['user_id' => auth()->id(), 'date' => now()->toDateString(), 'mood' => $this->mood, 'notes' => $this->notes]);
+        MoodCheckin::updateOrCreate(
+            ['user_id' => auth()->id(), 'date' => now()->toDateString()],
+            ['mood' => $this->mood, 'notes' => $this->notes]
+        );
         $this->reset(['notes']);
     }
 

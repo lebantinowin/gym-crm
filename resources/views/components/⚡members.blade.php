@@ -19,7 +19,14 @@ new class extends Component
     public bool $showDeleteModal = false;
 
     public ?int $memberId = null;
-    public ?array $selectedMember = null;
+
+    public string $viewName = '';
+    public string $viewEmail = '';
+    public string $viewFitnessGoal = '';
+    public string $viewWeight = '';
+    public string $viewHeight = '';
+    public string $viewLastLogin = '';
+    public string $deleteName = '';
 
     public string $name = '';
     public string $email = '';
@@ -81,18 +88,23 @@ new class extends Component
             'height' => 'nullable|numeric|min:1|max:999',
         ]);
 
-        User::create([
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password),
-            'role' => 'user',
-            'goal' => 'General fitness',
-            'fitness_goal' => $this->fitness_goal ?: null,
-            'weight' => $this->weight ?: null,
-            'height' => $this->height ?: null,
-            'profile_picture' => 'default.png',
-            'coach_style' => 'balanced',
-        ]);
+        try {
+            User::create([
+                'name' => $this->name,
+                'email' => $this->email,
+                'password' => Hash::make($this->password),
+                'role' => 'user',
+                'goal' => 'General fitness',
+                'fitness_goal' => $this->fitness_goal ?: null,
+                'weight' => $this->weight ?: null,
+                'height' => $this->height ?: null,
+                'profile_picture' => 'default.png',
+                'coach_style' => 'balanced',
+            ]);
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to create member. Please try again.');
+            return;
+        }
 
         $this->showCreateModal = false;
         $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
@@ -101,16 +113,20 @@ new class extends Component
 
     public function viewMember(int $id): void
     {
-        $member = User::findOrFail($id);
-        $this->selectedMember = [
-            'id' => $member->id,
-            'name' => $member->name,
-            'email' => $member->email,
-            'fitness_goal' => $member->fitness_goal ?: $member->goal ?: 'General fitness',
-            'weight' => $member->weight,
-            'height' => $member->height,
-            'last_login' => $member->last_login?->format('M d, Y g:i A'),
-        ];
+        if (! User::where('id', $id)->where('role', 'user')->exists()) {
+            session()->flash('error', 'Member not found.');
+            $this->showViewModal = false;
+            return;
+        }
+
+        $member = User::find($id);
+        $this->memberId = $member->id;
+        $this->viewName = $member->name;
+        $this->viewEmail = $member->email;
+        $this->viewFitnessGoal = $member->fitness_goal ?: $member->goal ?: 'General fitness';
+        $this->viewWeight = $member->weight !== null ? (string) $member->weight : '';
+        $this->viewHeight = $member->height !== null ? (string) $member->height : '';
+        $this->viewLastLogin = $member->last_login ? $member->last_login->format('M d, Y g:i A') : 'Never';
         $this->showViewModal = true;
     }
 
@@ -140,15 +156,20 @@ new class extends Component
             'password' => 'nullable|string|min:8',
         ]);
 
-        $member->name = $this->name;
-        $member->email = $this->email;
-        $member->fitness_goal = $this->fitness_goal ?: null;
-        $member->weight = $this->weight ?: null;
-        $member->height = $this->height ?: null;
-        if ($this->password !== '') {
-            $member->password = Hash::make($this->password);
+        try {
+            $member->name = $this->name;
+            $member->email = $this->email;
+            $member->fitness_goal = $this->fitness_goal ?: null;
+            $member->weight = $this->weight ?: null;
+            $member->height = $this->height ?: null;
+            if ($this->password !== '') {
+                $member->password = Hash::make($this->password);
+            }
+            $member->save();
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to update member. Please try again.');
+            return;
         }
-        $member->save();
 
         $this->showEditModal = false;
         $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
@@ -159,7 +180,7 @@ new class extends Component
     {
         $member = User::findOrFail($id);
         $this->memberId = $member->id;
-        $this->selectedMember = ['id' => $member->id, 'name' => $member->name, 'email' => $member->email];
+        $this->deleteName = $member->name;
         $this->showDeleteModal = true;
     }
 
@@ -171,9 +192,16 @@ new class extends Component
             return;
         }
 
-        User::where('id', $this->memberId)->where('role', 'user')->delete();
+        try {
+            User::where('id', $this->memberId)->where('role', 'user')->delete();
+        } catch (\Exception $e) {
+            session()->flash('error', 'Failed to delete member. Please try again.');
+            $this->showDeleteModal = false;
+            return;
+        }
+
         $this->showDeleteModal = false;
-        $this->reset(['memberId', 'selectedMember']);
+        $this->reset(['memberId']);
         session()->flash('success', 'Member deleted successfully.');
     }
 
@@ -183,6 +211,7 @@ new class extends Component
         $this->showViewModal = false;
         $this->showEditModal = false;
         $this->showDeleteModal = false;
+        $this->reset(['memberId', 'viewName', 'viewEmail', 'viewFitnessGoal', 'viewWeight', 'viewHeight', 'viewLastLogin', 'deleteName']);
         $this->resetErrorBag();
     }
 
@@ -346,42 +375,26 @@ new class extends Component
             </div>
         @endif
 
-        @if($showViewModal && $selectedMember)
+        @if($showViewModal && $memberId)
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
                 <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
                     <div class="flex items-center justify-between border-b px-6 py-4">
                         <h2 class="font-bold">Member details</h2>
-                        <button wire:click="closeModals">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                        <button wire:click="closeModals"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="space-y-4 p-6">
                         <div class="rounded-lg bg-slate-50 p-4">
-                            <p class="font-bold text-slate-900">{{ $selectedMember['name'] }}</p>
-                            <p class="text-sm text-slate-500">{{ $selectedMember['email'] }}</p>
+                            <p class="font-bold text-slate-900">{{ $viewName }}</p>
+                            <p class="text-sm text-slate-500">{{ $viewEmail }}</p>
                         </div>
                         <dl class="grid grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <dt class="text-slate-500">Fitness goal</dt>
-                                <dd class="mt-1 font-semibold">{{ $selectedMember['fitness_goal'] }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-slate-500">Weight</dt>
-                                <dd class="mt-1 font-semibold">{{ $selectedMember['weight'] ? $selectedMember['weight'].' kg' : '—' }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-slate-500">Height</dt>
-                                <dd class="mt-1 font-semibold">{{ $selectedMember['height'] ? $selectedMember['height'].' cm' : '—' }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-slate-500">Last login</dt>
-                                <dd class="mt-1 font-semibold">{{ $selectedMember['last_login'] ?: 'Never' }}</dd>
-                            </div>
+                            <div><dt class="text-slate-500">Fitness goal</dt><dd class="mt-1 font-semibold">{{ $viewFitnessGoal ?: 'General fitness' }}</dd></div>
+                            <div><dt class="text-slate-500">Weight</dt><dd class="mt-1 font-semibold">{{ $viewWeight ? $viewWeight.' kg' : '—' }}</dd></div>
+                            <div><dt class="text-slate-500">Height</dt><dd class="mt-1 font-semibold">{{ $viewHeight ? $viewHeight.' cm' : '—' }}</dd></div>
+                            <div><dt class="text-slate-500">Last login</dt><dd class="mt-1 font-semibold">{{ $viewLastLogin }}</dd></div>
                         </dl>
                     </div>
-                    <div class="flex justify-end border-t px-6 py-4">
-                        <button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Close</button>
-                    </div>
+                    <div class="flex justify-end border-t px-6 py-4"><button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Close</button></div>
                 </div>
             </div>
         @endif
@@ -434,7 +447,7 @@ new class extends Component
             </div>
         @endif
 
-        @if($showDeleteModal && $selectedMember)
+        @if($showDeleteModal && $memberId)
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
                 <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl">
                     <div class="p-6">
@@ -442,7 +455,7 @@ new class extends Component
                             <i class="fa-solid fa-trash"></i>
                         </div>
                         <h2 class="text-lg font-bold">Delete member?</h2>
-                        <p class="mt-2 text-sm text-slate-500">This permanently removes <strong>{{ $selectedMember['name'] }}</strong> and their related records.</p>
+                        <p class="mt-2 text-sm text-slate-500">This permanently removes <strong>{{ $deleteName }}</strong> and their related records.</p>
                     </div>
                     <div class="flex justify-end gap-2 border-t px-6 py-4">
                         <button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Cancel</button>

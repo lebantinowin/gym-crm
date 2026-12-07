@@ -58,18 +58,6 @@ new class extends Component
     $systemLogo = $settings['system_logo'] ?? '';
 @endphp
 
-<style>
-    #loginPassword::-ms-reveal,
-    #loginPassword::-ms-clear {
-        display: none;
-    }
-
-    #loginPassword::-webkit-credentials-auto-fill-button,
-    #loginPassword::-webkit-textfield-decoration-container {
-        display: none;
-    }
-</style>
-
 <x-layouts.app>
     <div class="grid min-h-screen lg:grid-cols-[1fr_480px]">
         <section class="hidden flex-col justify-between p-12 text-white lg:flex" style="background-color: {{ $systemColor }}">

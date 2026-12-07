@@ -19,6 +19,11 @@
         .sidebar-muted { color: rgba(255, 255, 255, 0.58); }
         @keyframes gms-spin { to { transform: rotate(360deg); } }
         .gms-spinner { animation: gms-spin .75s linear infinite; }
+
+        #loginPassword::-ms-reveal,
+        #loginPassword::-ms-clear { display: none; }
+        #loginPassword::-webkit-credentials-auto-fill-button,
+        #loginPassword::-webkit-textfield-decoration-container { display: none; }
     </style>
 </head>
 @php
