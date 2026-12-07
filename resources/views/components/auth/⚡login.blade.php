@@ -104,7 +104,7 @@ new class extends Component
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Email address</label>
                         <div class="relative">
-                            <input type="email" wire:model.live="email" autocomplete="email" class="w-full rounded-lg border px-3.5 py-3 pr-10 text-sm outline-none focus:ring-2 {{ $errors->has('email') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="name@company.com">
+                            <input type="email" wire:model="email" autocomplete="email" class="w-full rounded-lg border px-3.5 py-3 pr-10 text-sm outline-none focus:ring-2 {{ $errors->has('email') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="name@company.com">
                             @error('email')<i class="fa-solid fa-circle-exclamation absolute right-3 top-1/2 -translate-y-1/2 text-red-500"></i>@enderror
                         </div>
                         @error('email') <p class="mt-2 flex items-center gap-2 text-sm font-medium text-red-600"><i class="fa-solid fa-circle-exclamation"></i>{{ $message }}</p> @enderror
@@ -112,7 +112,7 @@ new class extends Component
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
                         <div class="relative" x-data="{ showPassword: false }">
-                            <input id="loginPassword" :type="showPassword ? 'text' : 'password'" wire:model.live="password" autocomplete="current-password" class="w-full rounded-lg border px-3.5 py-3 pr-11 text-sm outline-none focus:ring-2 {{ $errors->has('password') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="Enter password">
+                            <input id="loginPassword" :type="showPassword ? 'text' : 'password'" wire:model="password" autocomplete="current-password" class="w-full rounded-lg border px-3.5 py-3 pr-11 text-sm outline-none focus:ring-2 {{ $errors->has('password') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="Enter password">
                             @error('password')<i class="fa-solid fa-circle-exclamation absolute right-11 top-1/2 -translate-y-1/2 text-red-500"></i>@enderror
                             <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" :aria-label="showPassword ? 'Hide password' : 'Show password'" :title="showPassword ? 'Hide password' : 'Show password'">
                                 <i :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
