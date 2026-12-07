@@ -49,16 +49,13 @@
                 <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.dashboard') || request()->routeIs('dashboard') ? 'active' : '' }}"><i class="fa-solid fa-chart-line w-5 text-center"></i><span class="nav-label">Dashboard</span></a>
                 <a href="{{ route('members') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('members') || request()->routeIs('admin.users') ? 'active' : '' }}"><i class="fa-solid fa-users w-5 text-center"></i><span class="nav-label">Members</span></a>
                 <a href="{{ route('attendance') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('attendance') ? 'active' : '' }}"><i class="fa-solid fa-calendar-check w-5 text-center"></i><span class="nav-label">Attendance</span></a>
-                <a href="{{ route('workouts') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('workouts') ? 'active' : '' }}"><i class="fa-solid fa-dumbbell w-5 text-center"></i><span class="nav-label">Training</span></a>
 
                 <p class="section-label sidebar-muted px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider">Operations</p>
                 <a href="{{ route('pos') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('pos') ? 'active' : '' }}"><i class="fa-solid fa-cash-register w-5 text-center"></i><span class="nav-label">POS / Billing</span></a>
                 <a href="{{ route('reports') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('reports') ? 'active' : '' }}"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span class="nav-label">Reports</span></a>
-                <a href="{{ route('chat') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('chat') ? 'active' : '' }}"><i class="fa-solid fa-headset w-5 text-center"></i><span class="nav-label">CRM Messages</span></a>
 
                 @if(auth()->user()->isAdmin())
                     <p class="section-label sidebar-muted px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider">Administration</p>
-                    <a href="{{ route('admin.users') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.users') ? 'active' : '' }}"><i class="fa-solid fa-user-shield w-5 text-center"></i><span class="nav-label">Users & Roles</span></a>
                     <a href="{{ route('admin.settings') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.settings') ? 'active' : '' }}"><i class="fa-solid fa-sliders w-5 text-center"></i><span class="nav-label">Site Administration</span></a>
                 @endif
             </nav>
