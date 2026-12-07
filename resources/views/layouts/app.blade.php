@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $title ?? 'Gym Management System' }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @livewireStyles
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-collapsed .nav-label, .sidebar-collapsed .brand-name, .sidebar-collapsed .section-label { display:none; }
+        .sidebar-collapsed .nav-item { justify-content:center; }
+    </style>
+</head>
+@php
+    $settings = [];
+    try { $settings = \App\Models\SystemSetting::allGrouped(); } catch (Throwable $e) {}
+    $systemName = $settings['system_name'] ?? 'Gym Management System';
+    $systemColor = $settings['system_color'] ?? '#1d4ed8';
+    $systemLogo = $settings['system_logo'] ?? '';
+@endphp
+<body class="min-h-screen bg-slate-100 text-slate-800">
+@auth
+    <div id="appShell" class="flex min-h-screen">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-all duration-200">
+            <div class="flex h-16 items-center justify-between px-4">
+                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="flex min-w-0 items-center gap-3">
+                    @if($systemLogo)
+                        <img src="{{ asset('storage/'.$systemLogo) }}" class="h-9 w-9 rounded-lg object-contain" alt="Logo">
+                    @else
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white" style="background:{{ $systemColor }}"><i class="fa-solid fa-dumbbell"></i></div>
+                    @endif
+                    <div class="brand-name min-w-0"><p class="truncate text-sm font-bold text-slate-900">{{ $systemName }}</p><p class="text-[11px] text-slate-500">GMS · POS · CRM</p></div>
+                </a>
+                <button id="collapseSidebar" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" title="Collapse sidebar"><i class="fa-solid fa-angles-left text-sm"></i></button>
+            </div>
+
+            <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+                <p class="section-label px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Management</p>
+                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-chart-line w-5 text-center"></i><span class="nav-label">Dashboard</span></a>
+                <a href="{{ route('members') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-users w-5 text-center"></i><span class="nav-label">Members</span></a>
+                <a href="{{ route('attendance') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-calendar-check w-5 text-center"></i><span class="nav-label">Attendance</span></a>
+                <a href="{{ route('workouts') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-dumbbell w-5 text-center"></i><span class="nav-label">Training</span></a>
+
+                <p class="section-label px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Operations</p>
+                <a href="{{ route('pos') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-cash-register w-5 text-center"></i><span class="nav-label">POS / Billing</span></a>
+                <a href="{{ route('reports') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span class="nav-label">Reports</span></a>
+                <a href="{{ route('chat') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-headset w-5 text-center"></i><span class="nav-label">CRM Messages</span></a>
+
+                @if(auth()->user()->isAdmin())
+                    <p class="section-label px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Administration</p>
+                    <a href="{{ route('admin.users') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-user-shield w-5 text-center"></i><span class="nav-label">Users & Roles</span></a>
+                    <a href="{{ route('admin.settings') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-sliders w-5 text-center"></i><span class="nav-label">Site Administration</span></a>
+                @endif
+            </nav>
+
+            <div class="border-t border-slate-200 p-3">
+                <a href="{{ route('profile') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    <div class="nav-label min-w-0"><p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p><p class="text-xs text-slate-500">{{ ucfirst(auth()->user()->role) }}</p></div>
+                </a>
+                <form method="POST" action="{{ route('logout') }}" class="mt-1">@csrf<button class="nav-item flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-red-50 hover:text-red-700"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i><span class="nav-label">Sign out</span></button></form>
+            </div>
+        </aside>
+
+        <div id="mainContent" class="ml-64 min-w-0 flex-1 transition-all duration-200">
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
+                <div><p class="text-sm font-bold text-slate-900">{{ $systemName }}</p><p class="text-xs text-slate-500">Gym Management System</p></div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('notifications') }}" class="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"><i class="fa-regular fa-bell"></i></a>
+                </div>
+            </header>
+            <main class="p-6">{{ $slot ?? '' }}</main>
+        </div>
+    </div>
+@else
+    <main class="min-h-screen">{{ $slot ?? '' }}</main>
+@endauth
+
+<script>
+(function () {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const button = document.getElementById('collapseSidebar');
+    if (!sidebar || !button) return;
+    const saved = localStorage.getItem('gymSidebarCollapsed') === 'true';
+    function apply(collapsed) {
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.style.width = collapsed ? '72px' : '256px';
+        if (main) main.style.marginLeft = collapsed ? '72px' : '256px';
+        button.innerHTML = collapsed ? '<i class="fa-solid fa-angles-right text-sm"></i>' : '<i class="fa-solid fa-angles-left text-sm"></i>';
+    }
+    apply(saved);
+    button.addEventListener('click', function () { const collapsed = !sidebar.classList.contains('sidebar-collapsed'); localStorage.setItem('gymSidebarCollapsed', String(collapsed)); apply(collapsed); });
+})();
+</script>
+@livewireScripts
+</body>
+</html>
