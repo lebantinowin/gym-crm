@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -9,10 +10,146 @@ new class extends Component
     use WithPagination;
 
     public string $search = '';
+    public bool $showCreateModal = false;
+    public bool $showViewModal = false;
+    public bool $showEditModal = false;
+    public bool $showDeleteModal = false;
+
+    public ?int $memberId = null;
+    public ?array $selectedMember = null;
+
+    public string $name = '';
+    public string $email = '';
+    public string $password = '';
+    public string $fitness_goal = '';
+    public string $weight = '';
+    public string $height = '';
 
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function openCreate(): void
+    {
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        $this->showCreateModal = true;
+    }
+
+    public function createMember(): void
+    {
+        $this->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:users,email',
+            'password' => 'required|string|min:8',
+            'fitness_goal' => 'nullable|string|max:255',
+            'weight' => 'nullable|numeric|min:1|max:999',
+            'height' => 'nullable|numeric|min:1|max:999',
+        ]);
+
+        User::create([
+            'name' => $this->name,
+            'email' => $this->email,
+            'password' => Hash::make($this->password),
+            'role' => 'user',
+            'goal' => 'General fitness',
+            'fitness_goal' => $this->fitness_goal ?: null,
+            'weight' => $this->weight ?: null,
+            'height' => $this->height ?: null,
+            'profile_picture' => 'default.png',
+            'coach_style' => 'balanced',
+        ]);
+
+        $this->showCreateModal = false;
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        session()->flash('success', 'Member created successfully.');
+    }
+
+    public function viewMember(int $id): void
+    {
+        $member = User::findOrFail($id);
+        $this->selectedMember = [
+            'id' => $member->id,
+            'name' => $member->name,
+            'email' => $member->email,
+            'fitness_goal' => $member->fitness_goal ?: $member->goal ?: 'General fitness',
+            'weight' => $member->weight,
+            'height' => $member->height,
+            'last_login' => $member->last_login?->format('M d, Y g:i A'),
+        ];
+        $this->showViewModal = true;
+    }
+
+    public function editMember(int $id): void
+    {
+        $member = User::findOrFail($id);
+        $this->memberId = $member->id;
+        $this->name = $member->name;
+        $this->email = $member->email;
+        $this->fitness_goal = $member->fitness_goal ?: '';
+        $this->weight = $member->weight !== null ? (string) $member->weight : '';
+        $this->height = $member->height !== null ? (string) $member->height : '';
+        $this->password = '';
+        $this->showEditModal = true;
+    }
+
+    public function updateMember(): void
+    {
+        $member = User::findOrFail($this->memberId);
+
+        $this->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:users,email,'.$member->id,
+            'fitness_goal' => 'nullable|string|max:255',
+            'weight' => 'nullable|numeric|min:1|max:999',
+            'height' => 'nullable|numeric|min:1|max:999',
+            'password' => 'nullable|string|min:8',
+        ]);
+
+        $member->name = $this->name;
+        $member->email = $this->email;
+        $member->fitness_goal = $this->fitness_goal ?: null;
+        $member->weight = $this->weight ?: null;
+        $member->height = $this->height ?: null;
+        if ($this->password !== '') {
+            $member->password = Hash::make($this->password);
+        }
+        $member->save();
+
+        $this->showEditModal = false;
+        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        session()->flash('success', 'Member updated successfully.');
+    }
+
+    public function confirmDelete(int $id): void
+    {
+        $member = User::findOrFail($id);
+        $this->memberId = $member->id;
+        $this->selectedMember = ['id' => $member->id, 'name' => $member->name, 'email' => $member->email];
+        $this->showDeleteModal = true;
+    }
+
+    public function deleteMember(): void
+    {
+        if ($this->memberId === auth()->id()) {
+            session()->flash('error', 'You cannot delete the currently signed-in account.');
+            $this->showDeleteModal = false;
+            return;
+        }
+
+        User::where('id', $this->memberId)->where('role', 'user')->delete();
+        $this->showDeleteModal = false;
+        $this->reset(['memberId', 'selectedMember']);
+        session()->flash('success', 'Member deleted successfully.');
+    }
+
+    public function closeModals(): void
+    {
+        $this->showCreateModal = false;
+        $this->showViewModal = false;
+        $this->showEditModal = false;
+        $this->showDeleteModal = false;
+        $this->resetErrorBag();
     }
 
     public function with(): array
@@ -32,25 +169,50 @@ new class extends Component
 ?>
 
 <x-layouts.app>
-    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><h1 class="text-2xl font-bold text-slate-900">Members</h1><p class="mt-1 text-sm text-slate-500">Manage customer profiles and membership records.</p></div>
-        @if(auth()->user()->isAdmin())<button class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Add member</button>@endif
-    </div>
-
-    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="border-b border-slate-200 p-4"><div class="relative max-w-md"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i><input wire:model.live.debounce.300ms="search" placeholder="Search name or email" class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm"></div></div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Fitness goal</th><th class="px-5 py-3">Weight</th><th class="px-5 py-3">Last login</th><th class="px-5 py-3">Status</th></tr></thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($members as $member)
-                        <tr class="hover:bg-slate-50"><td class="px-5 py-4"><p class="font-semibold text-slate-900">{{ $member->name }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $member->email }}</p></td><td class="px-5 py-4">{{ $member->fitness_goal ?: $member->goal ?: 'General fitness' }}</td><td class="px-5 py-4">{{ $member->weight ? $member->weight.' kg' : '—' }}</td><td class="px-5 py-4 text-slate-500">{{ $member->last_login ? $member->last_login->diffForHumans() : 'Never' }}</td><td class="px-5 py-4"><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Active</span></td></tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-12 text-center text-slate-400">No members found.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <div>
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div><h1 class="text-2xl font-bold text-slate-900">Members</h1><p class="mt-1 text-sm text-slate-500">Manage customer profiles and membership records.</p></div>
+            @if(auth()->user()->isAdmin())<button wire:click="openCreate" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Add member</button>@endif
         </div>
-        <div class="border-t border-slate-200 p-4">{{ $members->links() }}</div>
-    </section>
+
+        @if(session('success'))<div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{{ session('success') }}</div>@endif
+        @if(session('error'))<div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error') }}</div>@endif
+
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-200 p-4"><div class="relative max-w-md"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i><input wire:model.live.debounce.300ms="search" placeholder="Search name or email" class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm"></div></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Member</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($members as $member)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-5 py-4"><p class="font-semibold text-slate-900">{{ $member->name }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $member->email }}</p></td>
+                                <td class="px-5 py-4"><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Active</span></td>
+                                <td class="px-5 py-4"><div class="flex justify-end gap-1"><button wire:click="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View"><i class="fa-solid fa-eye mr-1"></i>View</button><button wire:click="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button wire:click="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete"><i class="fa-solid fa-trash mr-1"></i>Delete</button></div></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="px-5 py-12 text-center text-slate-400">No members found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="border-t border-slate-200 p-4">{{ $members->links() }}</div>
+        </section>
+
+        @if($showCreateModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div class="w-full max-w-lg rounded-xl bg-white shadow-2xl"><div class="flex items-center justify-between border-b px-6 py-4"><h2 class="font-bold">Add member</h2><button wire:click="closeModals" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button></div><form wire:submit="createMember" class="space-y-4 p-6"><div class="grid gap-4 sm:grid-cols-2"><div><label class="mb-2 block text-sm font-semibold">Name</label><input wire:model="name" class="w-full rounded-lg border px-3 py-2.5">@error('name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="mb-2 block text-sm font-semibold">Email</label><input type="email" wire:model="email" class="w-full rounded-lg border px-3 py-2.5">@error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="mb-2 block text-sm font-semibold">Password</label><input type="password" wire:model="password" class="w-full rounded-lg border px-3 py-2.5">@error('password')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="mb-2 block text-sm font-semibold">Fitness goal</label><input wire:model="fitness_goal" class="w-full rounded-lg border px-3 py-2.5"></div><div><label class="mb-2 block text-sm font-semibold">Weight (kg)</label><input type="number" wire:model="weight" class="w-full rounded-lg border px-3 py-2.5"></div><div><label class="mb-2 block text-sm font-semibold">Height (cm)</label><input type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5"></div></div><div class="flex justify-end gap-2 border-t pt-4"><button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Create member</button></div></form></div></div>
+        @endif
+
+        @if($showViewModal && $selectedMember)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div class="w-full max-w-md rounded-xl bg-white shadow-2xl"><div class="flex items-center justify-between border-b px-6 py-4"><h2 class="font-bold">Member details</h2><button wire:click="closeModals"><i class="fa-solid fa-xmark"></i></button></div><div class="space-y-4 p-6"><div class="rounded-lg bg-slate-50 p-4"><p class="font-bold text-slate-900">{{ $selectedMember['name'] }}</p><p class="text-sm text-slate-500">{{ $selectedMember['email'] }}</p></div><dl class="grid grid-cols-2 gap-4 text-sm"><div><dt class="text-slate-500">Fitness goal</dt><dd class="mt-1 font-semibold">{{ $selectedMember['fitness_goal'] }}</dd></div><div><dt class="text-slate-500">Weight</dt><dd class="mt-1 font-semibold">{{ $selectedMember['weight'] ? $selectedMember['weight'].' kg' : '—' }}</dd></div><div><dt class="text-slate-500">Height</dt><dd class="mt-1 font-semibold">{{ $selectedMember['height'] ? $selectedMember['height'].' cm' : '—' }}</dd></div><div><dt class="text-slate-500">Last login</dt><dd class="mt-1 font-semibold">{{ $selectedMember['last_login'] ?: 'Never' }}</dd></div></dl></div><div class="flex justify-end border-t px-6 py-4"><button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Close</button></div></div></div>
+        @endif
+
+        @if($showEditModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div class="w-full max-w-lg rounded-xl bg-white shadow-2xl"><div class="flex items-center justify-between border-b px-6 py-4"><h2 class="font-bold">Edit member</h2><button wire:click="closeModals"><i class="fa-solid fa-xmark"></i></button></div><form wire:submit="updateMember" class="space-y-4 p-6"><div class="grid gap-4 sm:grid-cols-2"><div><label class="mb-2 block text-sm font-semibold">Name</label><input wire:model="name" class="w-full rounded-lg border px-3 py-2.5">@error('name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="mb-2 block text-sm font-semibold">Email</label><input type="email" wire:model="email" class="w-full rounded-lg border px-3 py-2.5">@error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="mb-2 block text-sm font-semibold">New password</label><input type="password" wire:model="password" class="w-full rounded-lg border px-3 py-2.5"><p class="mt-1 text-xs text-slate-400">Leave blank to keep current password.</p></div><div><label class="mb-2 block text-sm font-semibold">Fitness goal</label><input wire:model="fitness_goal" class="w-full rounded-lg border px-3 py-2.5"></div><div><label class="mb-2 block text-sm font-semibold">Weight (kg)</label><input type="number" wire:model="weight" class="w-full rounded-lg border px-3 py-2.5"></div><div><label class="mb-2 block text-sm font-semibold">Height (cm)</label><input type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5"></div></div><div class="flex justify-end gap-2 border-t pt-4"><button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Save changes</button></div></form></div></div>
+        @endif
+
+        @if($showDeleteModal && $selectedMember)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div class="w-full max-w-sm rounded-xl bg-white shadow-2xl"><div class="p-6"><div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></div><h2 class="text-lg font-bold">Delete member?</h2><p class="mt-2 text-sm text-slate-500">This permanently removes <strong>{{ $selectedMember['name'] }}</strong> and their related records.</p></div><div class="flex justify-end gap-2 border-t px-6 py-4"><button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Cancel</button><button wire:click="deleteMember" wire:loading.attr="disabled" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">Delete</button></div></div></div>
+        @endif
+    </div>
 </x-layouts.app>
