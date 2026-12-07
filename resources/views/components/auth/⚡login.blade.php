@@ -8,16 +8,37 @@ new class extends Component
     public string $email = '';
     public string $password = '';
     public bool $remember = false;
+    public string $credentialError = '';
+
+    public function updatedEmail(): void
+    {
+        $this->credentialError = '';
+        $this->resetErrorBag('email');
+    }
+
+    public function updatedPassword(): void
+    {
+        $this->credentialError = '';
+        $this->resetErrorBag('password');
+    }
 
     public function login(): mixed
     {
         $credentials = $this->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Enter a valid email address.',
+            'password.required' => 'Password is required.',
         ]);
 
+        $this->credentialError = '';
+
         if (! Auth::attempt($credentials, $this->remember)) {
-            $this->addError('email', 'The email or password is incorrect.');
+            $this->credentialError = 'The email or password is incorrect.';
+            $this->addError('email', 'Invalid credentials');
+            $this->addError('password', 'Invalid credentials');
             return null;
         }
 
@@ -73,20 +94,31 @@ new class extends Component
                     <p class="mt-2 text-sm text-slate-500">Enter your account details to continue.</p>
                 </div>
 
-                <form wire:submit="login" class="space-y-5">
+                <form wire:submit="login" class="space-y-5" aria-describedby="loginError">
+                    @if($credentialError)
+                        <div id="loginError" role="alert" class="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                            <span class="font-semibold">{{ $credentialError }}</span>
+                        </div>
+                    @endif
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Email address</label>
-                        <input type="email" wire:model="email" autocomplete="email" class="w-full rounded-lg border border-slate-300 px-3.5 py-3 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" placeholder="name@company.com">
-                        @error('email') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                        <div class="relative">
+                            <input type="email" wire:model.live="email" autocomplete="email" class="w-full rounded-lg border px-3.5 py-3 pr-10 text-sm outline-none focus:ring-2 {{ $errors->has('email') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="name@company.com">
+                            @error('email')<i class="fa-solid fa-circle-exclamation absolute right-3 top-1/2 -translate-y-1/2 text-red-500"></i>@enderror
+                        </div>
+                        @error('email') <p class="mt-2 flex items-center gap-2 text-sm font-medium text-red-600"><i class="fa-solid fa-circle-exclamation"></i>{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
                         <div class="relative" x-data="{ showPassword: false }">
-                            <input id="loginPassword" :type="showPassword ? 'text' : 'password'" wire:model="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 px-3.5 py-3 pr-11 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" placeholder="Enter password">
+                            <input id="loginPassword" :type="showPassword ? 'text' : 'password'" wire:model.live="password" autocomplete="current-password" class="w-full rounded-lg border px-3.5 py-3 pr-11 text-sm outline-none focus:ring-2 {{ $errors->has('password') ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-100' : 'border-slate-300 focus:border-slate-500 focus:ring-slate-100' }}" placeholder="Enter password">
+                            @error('password')<i class="fa-solid fa-circle-exclamation absolute right-11 top-1/2 -translate-y-1/2 text-red-500"></i>@enderror
                             <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" :aria-label="showPassword ? 'Hide password' : 'Show password'" :title="showPassword ? 'Hide password' : 'Show password'">
                                 <i :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                             </button>
                         </div>
+                        @error('password') <p class="mt-2 flex items-center gap-2 text-sm font-medium text-red-600"><i class="fa-solid fa-circle-exclamation"></i>{{ $message }}</p> @enderror
                     </div>
                     <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" wire:model="remember" class="rounded border-slate-300"> Keep me signed in</label>
                     <button type="submit" class="w-full rounded-lg px-4 py-3 text-sm font-bold text-white" style="background:{{ $systemColor }}">
