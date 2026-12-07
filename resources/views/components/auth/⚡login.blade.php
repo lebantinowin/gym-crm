@@ -75,7 +75,7 @@ new class extends Component
         <section class="hidden flex-col justify-between bg-slate-950 p-12 text-white lg:flex">
             <div class="flex items-center gap-3">
                 @if($systemLogo)<img src="{{ asset('storage/'.$systemLogo) }}" class="h-11 w-11 rounded-lg object-contain" alt="Logo">
-                @else<div class="flex h-11 w-11 items-center justify-center rounded-lg" style="background:{{ $systemColor }}"><i class="fa-solid fa-dumbbell"></i></div>@endif
+                @else<div class="flex h-11 w-11 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-dumbbell" style="color:{{ $systemColor }}"></i></div>@endif
                 <div><p class="font-bold">{{ $systemName }}</p><p class="text-xs text-slate-400">GMS · POS · CRM</p></div>
             </div>
             <div class="max-w-xl">
@@ -89,7 +89,7 @@ new class extends Component
         <section class="flex items-center justify-center bg-white px-6 py-12">
             <div class="w-full max-w-sm">
                 <div class="mb-8">
-                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-lg lg:hidden" style="background:{{ $systemColor }};color:white"><i class="fa-solid fa-dumbbell"></i></div>
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200 lg:hidden"><i class="fa-solid fa-dumbbell" style="color:{{ $systemColor }}"></i></div>
                     <h2 class="text-2xl font-bold text-slate-900">Sign in</h2>
                     <p class="mt-2 text-sm text-slate-500">Enter your account details to continue.</p>
                 </div>
