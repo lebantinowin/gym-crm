@@ -57,15 +57,39 @@ new class extends Component
 
         <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
             <div class="mb-5 flex items-center justify-between"><h2 class="font-bold">Sales analytics</h2><span class="text-xs text-slate-500">Last 7 days</span></div>
-            <div class="flex h-44 items-end gap-3">
-                @foreach($dailySales as $day)
-                    @php $height = $day['value'] > 0 ? max(12, min(100, ($day['value'] / $maxDailySales) * 100)) : 6; @endphp
-                    <div class="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                        <span class="text-xs font-bold text-slate-600">{{ number_format($day['value'], 0) }}</span>
-                        <div class="w-full max-w-12 rounded-t-md bg-slate-700" style="height: {{ $height }}%"></div>
-                        <span class="text-[10px] text-slate-400">{{ $day['label'] }}</span>
-                    </div>
-                @endforeach
+            @php
+                $graphWidth = 700;
+                $graphHeight = 180;
+                $graphBottom = 150;
+                $graphTop = 20;
+                $graphMax = max(1, (float) $dailySales->max('value'));
+                $graphPoints = [];
+                foreach ($dailySales->values() as $index => $day) {
+                    $x = 20 + (($graphWidth - 40) / max(1, count($dailySales) - 1)) * $index;
+                    $y = $graphBottom - (($day['value'] / $graphMax) * ($graphBottom - $graphTop));
+                    $graphPoints[] = round($x, 2).','.round($y, 2);
+                }
+                $polylinePoints = implode(' ', $graphPoints);
+            @endphp
+            <div class="overflow-x-auto">
+                <svg viewBox="0 0 {{ $graphWidth }} {{ $graphHeight }}" class="h-48 min-w-175 w-full" role="img" aria-label="Sales for the last 7 days">
+                    @for($grid = 0; $grid <= 4; $grid++)
+                        @php $gridY = $graphTop + (($graphBottom - $graphTop) / 4) * $grid; @endphp
+                        <line x1="20" y1="{{ $gridY }}" x2="680" y2="{{ $gridY }}" stroke="#e2e8f0" stroke-width="1" />
+                    @endfor
+                    <polyline points="{{ $polylinePoints }}" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    @foreach($dailySales->values() as $index => $day)
+                        @php
+                            $x = 20 + (($graphWidth - 40) / max(1, count($dailySales) - 1)) * $index;
+                            $y = $graphBottom - (($day['value'] / $graphMax) * ($graphBottom - $graphTop));
+                        @endphp
+                        <g class="cursor-pointer">
+                            <circle cx="{{ $x }}" cy="{{ $y }}" r="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="3" />
+                            <title>{{ $day['label'] }}: {{ $currency }} {{ number_format($day['value'], 2) }}</title>
+                        </g>
+                        <text x="{{ $x }}" y="172" text-anchor="middle" font-size="11" fill="#94a3b8">{{ $day['label'] }}</text>
+                    @endforeach
+                </svg>
             </div>
         </section>
 
