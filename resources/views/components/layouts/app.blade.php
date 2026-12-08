@@ -70,7 +70,7 @@
                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white ring-1 ring-white/25">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
                     <div class="nav-label min-w-0"><p class="truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</p><p class="sidebar-muted text-xs">{{ ucfirst(auth()->user()->role) }}</p></div>
                 </a>
-                <form method="POST" action="{{ route('logout') }}" class="mt-1">@csrf<button class="sidebar-nav-link nav-item flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i><span class="nav-label">Sign out</span></button></form>
+                <button type="button" id="openLogoutModal" class="sidebar-nav-link nav-item flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center" style="color:{{ $systemColor }}"></i><span class="nav-label">Sign out</span></button>
             </div>
         </aside>
 
@@ -88,6 +88,17 @@
                 </div>
             </div>
         </div>
+        <div id="logoutModal" class="fixed inset-0 z-120 hidden items-center justify-center bg-slate-950/45 px-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+            <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style="background:{{ $systemColor }}18;color:{{ $systemColor }}"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+                <h2 id="logoutModalTitle" class="mt-4 text-center text-lg font-bold text-slate-900">Sign Out Confirmation</h2>
+                <p class="mt-2 text-center text-sm text-slate-500">Are you sure you want to log out of your session?</p>
+                <div class="mt-6 flex gap-3">
+                    <button type="button" id="cancelLogoutModal" class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100">Cancel</button>
+                    <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="flex-1">@csrf<button id="confirmLogout" type="submit" class="flex h-full w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-75" style="background:{{ $systemColor }}"><span id="confirmLogoutLabel">Sign out</span></button></form>
+                </div>
+            </div>
+        </div>
     </div>
 @else
     <main class="min-h-screen">{{ $slot ?? '' }}</main>
@@ -98,16 +109,47 @@
     const sidebar = document.getElementById('sidebar');
     const main = document.getElementById('mainContent');
     const button = document.getElementById('collapseSidebar');
-    if (!sidebar || !button) return;
-    const saved = localStorage.getItem('gymSidebarCollapsed') === 'true';
-    function apply(collapsed) {
-        sidebar.classList.toggle('sidebar-collapsed', collapsed);
-        sidebar.style.width = collapsed ? '72px' : '256px';
-        if (main) main.style.marginLeft = collapsed ? '72px' : '256px';
-        button.innerHTML = collapsed ? '<i class="fa-solid fa-angles-right text-sm"></i>' : '<i class="fa-solid fa-angles-left text-sm"></i>';
+    if (sidebar && button) {
+        const saved = localStorage.getItem('gymSidebarCollapsed') === 'true';
+        function apply(collapsed) {
+            sidebar.classList.toggle('sidebar-collapsed', collapsed);
+            sidebar.style.width = collapsed ? '72px' : '256px';
+            if (main) main.style.marginLeft = collapsed ? '72px' : '256px';
+            button.innerHTML = collapsed ? '<i class="fa-solid fa-angles-right text-sm"></i>' : '<i class="fa-solid fa-angles-left text-sm"></i>';
+        }
+        apply(saved);
+        button.addEventListener('click', function () { const collapsed = !sidebar.classList.contains('sidebar-collapsed'); localStorage.setItem('gymSidebarCollapsed', String(collapsed)); apply(collapsed); });
     }
-    apply(saved);
-    button.addEventListener('click', function () { const collapsed = !sidebar.classList.contains('sidebar-collapsed'); localStorage.setItem('gymSidebarCollapsed', String(collapsed)); apply(collapsed); });
+
+    const modal = document.getElementById('logoutModal');
+    const openButton = document.getElementById('openLogoutModal');
+    const cancelButton = document.getElementById('cancelLogoutModal');
+    const logoutForm = document.getElementById('logoutForm');
+    const confirmButton = document.getElementById('confirmLogout');
+    const confirmLabel = document.getElementById('confirmLogoutLabel');
+
+    if (!modal || !openButton || !cancelButton || !logoutForm || !confirmButton) return;
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    openButton.addEventListener('click', function () {
+        confirmButton.disabled = false;
+        confirmLabel.innerHTML = 'Sign out';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    });
+
+    cancelButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (event) { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeModal(); });
+
+    logoutForm.addEventListener('submit', function () {
+        confirmButton.disabled = true;
+        confirmLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Signing out...</span>';
+    });
 })();
 </script>
 @livewireScripts

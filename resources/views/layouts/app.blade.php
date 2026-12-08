@@ -63,7 +63,7 @@
                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
                     <div class="nav-label min-w-0"><p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p><p class="text-xs text-slate-500">{{ ucfirst(auth()->user()->role) }}</p></div>
                 </a>
-                <form method="POST" action="{{ route('logout') }}" class="mt-1">@csrf<button class="nav-item flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-red-50 hover:text-red-700"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i><span class="nav-label">Sign out</span></button></form>
+                <button type="button" id="openLogoutModal" class="nav-item flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center" style="color:{{ $systemColor }}"></i><span class="nav-label">Sign out</span></button>
             </div>
         </aside>
 
@@ -76,9 +76,19 @@
             </header>
             <main class="p-6">{{ $slot ?? '' }}</main>
         </div>
+
+        <div id="logoutModal" class="fixed inset-0 z-120 hidden items-center justify-center bg-slate-950/45 px-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+            <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style="background:{{ $systemColor }}18;color:{{ $systemColor }}"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+                <h2 id="logoutModalTitle" class="mt-4 text-center text-lg font-bold text-slate-900">Sign Out Confirmation</h2>
+                <p class="mt-2 text-center text-sm text-slate-500">Are you sure you want to log out of your session?</p>
+                <div class="mt-6 flex gap-3">
+                    <button type="button" id="cancelLogoutModal" class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100">Cancel</button>
+                    <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="flex-1">@csrf<button id="confirmLogout" type="submit" class="flex h-full w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-75" style="background:{{ $systemColor }}"><span id="confirmLogoutLabel">Sign out</span></button></form>
+                </div>
+            </div>
+        </div>
     </div>
-@else
-    <main class="min-h-screen">{{ $slot ?? '' }}</main>
 @endauth
 
 <script>
@@ -97,6 +107,30 @@
     apply(saved);
     button.addEventListener('click', function () { const collapsed = !sidebar.classList.contains('sidebar-collapsed'); localStorage.setItem('gymSidebarCollapsed', String(collapsed)); apply(collapsed); });
 })();
+
+document.getElementById('openLogoutModal')?.addEventListener('click', function () {
+    document.getElementById('confirmLogout').disabled = false;
+    document.getElementById('confirmLogoutLabel').innerHTML = 'Sign out';
+    document.getElementById('logoutModal').classList.remove('hidden');
+    document.getElementById('logoutModal').classList.add('flex');
+});
+
+document.getElementById('cancelLogoutModal')?.addEventListener('click', function () {
+    document.getElementById('logoutModal').classList.add('hidden');
+    document.getElementById('logoutModal').classList.remove('flex');
+});
+
+document.getElementById('logoutModal')?.addEventListener('click', function (event) {
+    if (event.target === document.getElementById('logoutModal')) {
+        event.currentTarget.classList.add('hidden');
+        event.currentTarget.classList.remove('flex');
+    }
+});
+
+document.getElementById('logoutForm')?.addEventListener('submit', function () {
+    document.getElementById('confirmLogout').disabled = true;
+    document.getElementById('confirmLogoutLabel').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Signing out...</span>';
+});
 </script>
 @livewireScripts
 </body>

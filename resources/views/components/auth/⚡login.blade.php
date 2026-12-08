@@ -82,7 +82,7 @@ new class extends Component
                     <p class="mt-2 text-sm text-slate-500">Enter your account details to continue.</p>
                 </div>
 
-                <form wire:submit="login" class="space-y-5" aria-describedby="loginError">
+                <form id="loginForm" wire:submit="login" class="space-y-5" aria-describedby="loginError">
                     @if($credentialError)
                         <div id="loginError" role="alert" class="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                             <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
@@ -109,8 +109,9 @@ new class extends Component
                         @error('password') <p class="mt-2 flex items-center gap-2 text-sm font-medium text-red-600"><i class="fa-solid fa-circle-exclamation"></i>{{ $message }}</p> @enderror
                     </div>
                     <label class="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" wire:model="remember" class="rounded border-slate-300"> Keep me signed in</label>
-                    <button type="submit" class="w-full rounded-lg px-4 py-3 text-sm font-bold text-white" style="background:{{ $systemColor }}">
-                        <span wire:loading.remove>Sign in</span><span wire:loading>Signing in...</span>
+                    <button id="signInButton" type="submit" wire:loading.attr="disabled" wire:target="login" class="w-full rounded-lg px-4 py-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-75" style="background:{{ $systemColor }}">
+                        <span id="signInIdle" wire:loading.remove wire:target="login" class="inline-flex items-center justify-center gap-2">Sign in</span>
+                        <span id="signInLoading" wire:loading.flex wire:target="login" class="items-center justify-center gap-2" aria-live="polite"><i class="fa-solid fa-spinner fa-spin text-sm"></i><span>Signing in...</span></span>
                     </button>
                 </form>
 
@@ -118,4 +119,28 @@ new class extends Component
             </div>
         </section>
     </div>
+    <script>
+    (function () {
+        const form = document.getElementById('loginForm');
+        if (!form) return;
+
+        form.addEventListener('submit', function () {
+            const button = document.getElementById('signInButton');
+            const idle = document.getElementById('signInIdle');
+            const loading = document.getElementById('signInLoading');
+            if (button) button.disabled = true;
+            if (idle) idle.style.display = 'none';
+            if (loading) loading.style.display = 'inline-flex';
+        });
+
+        document.addEventListener('livewire:update', function () {
+            const button = document.getElementById('signInButton');
+            const idle = document.getElementById('signInIdle');
+            const loading = document.getElementById('signInLoading');
+            if (button) button.disabled = false;
+            if (idle) idle.style.display = '';
+            if (loading) loading.style.display = '';
+        });
+    })();
+    </script>
 </x-layouts.app>
