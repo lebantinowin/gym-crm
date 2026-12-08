@@ -98,6 +98,30 @@ new class extends Component
             else $ageGroups['46+']++;
         }
 
+        $genderTotal = max(1, $maleCount + $femaleCount + $otherGenderCount + $unknownGenderCount);
+        $malePct = round($maleCount / $genderTotal * 100, 1);
+        $femalePct = round($femaleCount / $genderTotal * 100, 1);
+        $otherPct = round($otherGenderCount / $genderTotal * 100, 1);
+        $genderMaleEnd = $malePct;
+        $genderFemaleEnd = $malePct + $femalePct;
+        $genderOtherEnd = $genderFemaleEnd + $otherPct;
+        $genderGradient = "conic-gradient(#2563eb 0 {$genderMaleEnd}%, #ec4899 {$genderMaleEnd}% {$genderFemaleEnd}%, #8b5cf6 {$genderFemaleEnd}% {$genderOtherEnd}%, #cbd5e1 {$genderOtherEnd}% 100%)";
+
+        $ageColors = ['#2563eb', '#14b8a6', '#f59e0b', '#ef4444', '#cbd5e1'];
+        $ageTotal = max(1, array_sum($ageGroups));
+        $ageStart = 0;
+        $ageSegments = [];
+        foreach (array_values($ageGroups) as $index => $count) {
+            $pct = round($count / $ageTotal * 100, 1);
+            $ageSegments[] = $ageColors[$index].' '.$ageStart.'% '.($ageStart + $pct).'%' ;
+            $ageStart += $pct;
+        }
+        $ageGradient = 'conic-gradient('.implode(', ', $ageSegments).')';
+
+        $membershipTotal = max(1, $memberStatusCount + $nonMemberStatusCount);
+        $memberPct = round($memberStatusCount / $membershipTotal * 100, 1);
+        $membershipGradient = "conic-gradient(#10b981 0 {$memberPct}%, #94a3b8 {$memberPct}% 100%)";
+
         return [
             'user' => $user,
             'workouts' => $workouts,
@@ -121,6 +145,10 @@ new class extends Component
             'ageGroups' => $ageGroups,
             'memberStatusCount' => $memberStatusCount,
             'nonMemberStatusCount' => $nonMemberStatusCount,
+            'genderGradient' => $genderGradient,
+            'ageGradient' => $ageGradient,
+            'ageColors' => $ageColors,
+            'membershipGradient' => $membershipGradient,
         ];
     }
 };
