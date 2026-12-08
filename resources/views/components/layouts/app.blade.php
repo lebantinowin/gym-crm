@@ -58,6 +58,7 @@
                 <p class="section-label sidebar-muted px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider">Operations</p>
                 <a href="{{ route('pos') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('pos') ? 'active' : '' }}"><i class="fa-solid fa-cash-register w-5 text-center"></i><span class="nav-label">POS / Billing</span></a>
                 <a href="{{ route('reports') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('reports') ? 'active' : '' }}"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span class="nav-label">Reports</span></a>
+                <a href="{{ route('recycle-bin') }}" class="sidebar-nav-link nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('recycle-bin') ? 'active' : '' }}"><i class="fa-solid fa-trash-can-arrow-up w-5 text-center"></i><span class="nav-label">Recycle Bin</span></a>
 
                 @if(auth()->user()->isAdmin())
                     <p class="section-label sidebar-muted px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-wider">Administration</p>

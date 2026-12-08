@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/notifications', 'pages.notifications')->name('notifications');
     Route::view('/pos', 'pages.pos')->name('pos');
     Route::view('/reports', 'pages.reports')->name('reports');
+    Route::view('/recycle-bin', 'pages.recycle-bin')->name('recycle-bin');
 
     Route::post('/logout', function () {
         Auth::logout();

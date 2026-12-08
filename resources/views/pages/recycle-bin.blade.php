@@ -1,0 +1,1 @@
+<livewire:recycle-bin />
