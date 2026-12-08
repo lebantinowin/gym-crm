@@ -121,7 +121,9 @@ new class extends Component
                                     ? ($level === 0 ? '#eef2f7' : "rgba({$rgb[0]}, {$rgb[1]}, {$rgb[2]}, {$alphas[$level]})")
                                     : '#f8fafc';
                             @endphp
-                            <div class="rounded-[3px] border border-slate-100/60" style="background:{{ $background }}" title="{{ $day['label'] }}: {{ $day['count'] }} customer{{ $day['count'] === 1 ? '' : 's' }}"></div>
+                            <div class="group relative cursor-pointer rounded-[3px] border border-slate-100/60 transition-transform duration-150 hover:z-20 hover:scale-150" style="background:{{ $background }}">
+                                <div class="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden w-max -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-[10px] text-white shadow-lg group-hover:block">{{ $day['label'] }} · {{ $day['count'] }} member{{ $day['count'] === 1 ? '' : 's' }}</div>
+                            </div>
                         @endforeach
                     </div>
                 </div>
