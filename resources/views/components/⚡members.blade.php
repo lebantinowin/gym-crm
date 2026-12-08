@@ -39,6 +39,10 @@ new class extends Component
     public string $birth_date = '';
     public string $membership_status = 'member';
 
+    public string $viewGender = '';
+    public string $viewBirthDate = '';
+    public string $viewMembershipStatus = 'member';
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -137,6 +141,9 @@ new class extends Component
         $this->viewFitnessGoal = $member->fitness_goal ?: $member->goal ?: 'General fitness';
         $this->viewWeight = $member->weight !== null ? (string) $member->weight : '';
         $this->viewHeight = $member->height !== null ? (string) $member->height : '';
+        $this->viewGender = $member->gender ?: '';
+        $this->viewBirthDate = $member->birth_date ? Carbon::parse($member->birth_date)->format('M d, Y') : '—';
+        $this->viewMembershipStatus = $member->membership_status ?: 'member';
         $this->viewLastLogin = $member->last_login ? $member->last_login->format('M d, Y g:i A') : 'Never';
         $this->showViewModal = true;
     }
@@ -192,7 +199,7 @@ new class extends Component
         }
 
         $this->showEditModal = false;
-        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
+        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date', 'membership_status']);
         session()->flash('success', 'Member updated successfully.');
     }
 
@@ -221,7 +228,7 @@ new class extends Component
         }
 
         $this->showDeleteModal = false;
-        $this->reset(['memberId']);
+        $this->reset(['memberId', 'deleteName', 'gender', 'birth_date', 'membership_status']);
         session()->flash('success', 'Member deleted successfully.');
     }
 
@@ -231,7 +238,7 @@ new class extends Component
         $this->showViewModal = false;
         $this->showEditModal = false;
         $this->showDeleteModal = false;
-        $this->reset(['memberId', 'viewName', 'viewEmail', 'viewFitnessGoal', 'viewWeight', 'viewHeight', 'viewLastLogin', 'deleteName']);
+        $this->reset(['memberId', 'viewName', 'viewEmail', 'viewFitnessGoal', 'viewWeight', 'viewHeight', 'viewLastLogin', 'viewGender', 'viewBirthDate', 'viewMembershipStatus', 'deleteName', 'gender', 'birth_date', 'membership_status']);
         $this->resetErrorBag();
     }
 
@@ -315,13 +322,13 @@ new class extends Component
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-1">
-                                        <button wire:click="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View">
+                                        <button type="button" wire:key="view-member-{{ $member->id }}" wire:click="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View">
                                             <i class="fa-solid fa-eye mr-1"></i>View
                                         </button>
-                                        <button wire:click="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit">
+                                        <button type="button" wire:key="edit-member-{{ $member->id }}" wire:click="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit">
                                             <i class="fa-solid fa-pen mr-1"></i>Edit
                                         </button>
-                                        <button wire:click="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete">
+                                        <button type="button" wire:key="delete-member-{{ $member->id }}" wire:click="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete">
                                             <i class="fa-solid fa-trash mr-1"></i>Delete
                                         </button>
                                     </div>
@@ -423,6 +430,9 @@ new class extends Component
                             <div><dt class="text-slate-500">Fitness goal</dt><dd class="mt-1 font-semibold">{{ $viewFitnessGoal ?: 'General fitness' }}</dd></div>
                             <div><dt class="text-slate-500">Weight</dt><dd class="mt-1 font-semibold">{{ $viewWeight ? $viewWeight.' kg' : '—' }}</dd></div>
                             <div><dt class="text-slate-500">Height</dt><dd class="mt-1 font-semibold">{{ $viewHeight ? $viewHeight.' cm' : '—' }}</dd></div>
+                            <div><dt class="text-slate-500">Gender</dt><dd class="mt-1 font-semibold">{{ $viewGender ? ucfirst($viewGender) : '—' }}</dd></div>
+                            <div><dt class="text-slate-500">Birth date</dt><dd class="mt-1 font-semibold">{{ $viewBirthDate ?: '—' }}</dd></div>
+                            <div><dt class="text-slate-500">Membership</dt><dd class="mt-1 font-semibold">{{ str_replace('_', '-', ucfirst($viewMembershipStatus)) }}</dd></div>
                             <div><dt class="text-slate-500">Last login</dt><dd class="mt-1 font-semibold">{{ $viewLastLogin }}</dd></div>
                         </dl>
                     </div>
