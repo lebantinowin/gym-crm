@@ -31,6 +31,8 @@ class User extends Authenticatable
         'last_login',
         'profile_picture',
         'coach_style',
+        'gender',
+        'birth_date',
     ];
 
     /**
@@ -56,6 +58,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'weight' => 'decimal:2',
             'height' => 'decimal:2',
+            'birth_date' => 'date',
         ];
     }
 

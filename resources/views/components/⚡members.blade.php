@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,6 +35,8 @@ new class extends Component
     public string $fitness_goal = '';
     public string $weight = '';
     public string $height = '';
+    public string $gender = '';
+    public string $birth_date = '';
 
     public function updatedSearch(): void
     {
@@ -73,7 +76,7 @@ new class extends Component
 
     public function openCreate(): void
     {
-        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
         $this->showCreateModal = true;
     }
 
@@ -86,6 +89,8 @@ new class extends Component
             'fitness_goal' => 'nullable|string|max:255',
             'weight' => 'nullable|numeric|min:1|max:999',
             'height' => 'nullable|numeric|min:1|max:999',
+            'gender' => 'nullable|in:male,female,other',
+            'birth_date' => 'nullable|date|before_or_equal:today',
         ]);
 
         try {
@@ -100,6 +105,8 @@ new class extends Component
                 'height' => $this->height ?: null,
                 'profile_picture' => 'default.png',
                 'coach_style' => 'balanced',
+                'gender' => $this->gender ?: null,
+                'birth_date' => $this->birth_date ?: null,
             ]);
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to create member. Please try again.');
@@ -107,7 +114,7 @@ new class extends Component
         }
 
         $this->showCreateModal = false;
-        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
         session()->flash('success', 'Member created successfully.');
     }
 
@@ -140,6 +147,8 @@ new class extends Component
         $this->weight = $member->weight !== null ? (string) $member->weight : '';
         $this->height = $member->height !== null ? (string) $member->height : '';
         $this->password = '';
+        $this->gender = $member->gender ?: '';
+        $this->birth_date = $member->birth_date ? Carbon::parse($member->birth_date)->toDateString() : '';
         $this->showEditModal = true;
     }
 
@@ -154,6 +163,8 @@ new class extends Component
             'weight' => 'nullable|numeric|min:1|max:999',
             'height' => 'nullable|numeric|min:1|max:999',
             'password' => 'nullable|string|min:8',
+            'gender' => 'nullable|in:male,female,other',
+            'birth_date' => 'nullable|date|before_or_equal:today',
         ]);
 
         try {
@@ -162,6 +173,8 @@ new class extends Component
             $member->fitness_goal = $this->fitness_goal ?: null;
             $member->weight = $this->weight ?: null;
             $member->height = $this->height ?: null;
+            $member->gender = $this->gender ?: null;
+            $member->birth_date = $this->birth_date ?: null;
             if ($this->password !== '') {
                 $member->password = Hash::make($this->password);
             }
@@ -172,7 +185,7 @@ new class extends Component
         }
 
         $this->showEditModal = false;
-        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height']);
+        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
         session()->flash('success', 'Member updated successfully.');
     }
 
@@ -365,6 +378,14 @@ new class extends Component
                                 <label class="mb-2 block text-sm font-semibold">Height (cm)</label>
                                 <input type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Gender</label>
+                                <select wire:model="gender" class="w-full rounded-lg border px-3 py-2.5"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Birth date</label>
+                                <input type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
+                            </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
                             <button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button>
@@ -436,6 +457,14 @@ new class extends Component
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Height (cm)</label>
                                 <input type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Gender</label>
+                                <select wire:model="gender" class="w-full rounded-lg border px-3 py-2.5"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Birth date</label>
+                                <input type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
