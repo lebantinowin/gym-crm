@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\SystemSetting;
+use App\Models\Sale;
 use Livewire\Component;
 
 new class extends Component
@@ -60,6 +61,19 @@ new class extends Component
     public function checkout(): void
     {
         if (empty($this->cart)) return;
+
+        $currency = SystemSetting::getValue('currency', 'PHP');
+        $subtotal = collect($this->cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
+
+        Sale::create([
+            'user_id' => auth()->id(),
+            'description' => collect($this->cart)->pluck('name')->join(', '),
+            'items' => $this->cart,
+            'subtotal' => $subtotal,
+            'currency' => $currency,
+            'payment_method' => 'Cash',
+        ]);
+
         $this->cart = [];
         session()->flash('success', 'Sale completed successfully.');
     }
