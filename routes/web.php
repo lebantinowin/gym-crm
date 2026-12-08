@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'dashboard')
+    return Auth::check()
+        ? redirect()->route('dashboard')
         : redirect()->route('login');
 });
 
@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/', 'pages.admin.dashboard')->name('dashboard');
+        Route::redirect('/', '/dashboard')->name('dashboard');
         Route::view('/settings', 'pages.admin.settings')->name('settings');
         Route::view('/users', 'pages.members')->name('users');
     });

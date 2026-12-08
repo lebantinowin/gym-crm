@@ -28,7 +28,7 @@
     <div id="appShell" class="flex min-h-screen">
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-all duration-200">
             <div class="flex h-16 items-center justify-between px-4">
-                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="flex min-w-0 items-center gap-3">
+                <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3">
                     @if($systemLogo)
                         <img src="{{ asset('storage/'.$systemLogo) }}" class="h-9 w-9 rounded-lg object-contain" alt="Logo">
                     @else
@@ -41,7 +41,7 @@
 
             <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                 <p class="section-label px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Management</p>
-                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-chart-line w-5 text-center"></i><span class="nav-label">Dashboard</span></a>
+                <a href="{{ route('dashboard') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 {{ request()->routeIs('dashboard') ? 'bg-slate-100 text-slate-950' : '' }}"><i class="fa-solid fa-chart-line w-5 text-center"></i><span class="nav-label">Dashboard</span></a>
                 <a href="{{ route('members') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-users w-5 text-center"></i><span class="nav-label">Members</span></a>
                 <a href="{{ route('attendance') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-calendar-check w-5 text-center"></i><span class="nav-label">Attendance</span></a>
                 <a href="{{ route('workouts') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950"><i class="fa-solid fa-dumbbell w-5 text-center"></i><span class="nav-label">Training</span></a>

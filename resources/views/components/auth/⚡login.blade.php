@@ -45,7 +45,7 @@ new class extends Component
         request()->session()->regenerate();
         Auth::user()->forceFill(['last_login' => now()])->saveQuietly();
 
-        return redirect()->to(Auth::user()->isAdmin() ? '/admin' : '/dashboard');
+        return redirect()->route('dashboard');
     }
 };
 ?>
