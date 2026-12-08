@@ -33,6 +33,7 @@ class User extends Authenticatable
         'coach_style',
         'gender',
         'birth_date',
+        'membership_status',
     ];
 
     /**

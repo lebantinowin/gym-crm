@@ -37,6 +37,7 @@ new class extends Component
     public string $height = '';
     public string $gender = '';
     public string $birth_date = '';
+    public string $membership_status = 'member';
 
     public function updatedSearch(): void
     {
@@ -76,7 +77,8 @@ new class extends Component
 
     public function openCreate(): void
     {
-        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date', 'membership_status']);
+        $this->membership_status = 'member';
         $this->showCreateModal = true;
     }
 
@@ -91,6 +93,7 @@ new class extends Component
             'height' => 'nullable|numeric|min:1|max:999',
             'gender' => 'nullable|in:male,female,other',
             'birth_date' => 'nullable|date|before_or_equal:today',
+            'membership_status' => 'required|in:member,non_member',
         ]);
 
         try {
@@ -107,6 +110,7 @@ new class extends Component
                 'coach_style' => 'balanced',
                 'gender' => $this->gender ?: null,
                 'birth_date' => $this->birth_date ?: null,
+                'membership_status' => $this->membership_status,
             ]);
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to create member. Please try again.');
@@ -149,6 +153,7 @@ new class extends Component
         $this->password = '';
         $this->gender = $member->gender ?: '';
         $this->birth_date = $member->birth_date ? Carbon::parse($member->birth_date)->toDateString() : '';
+        $this->membership_status = $member->membership_status ?: 'member';
         $this->showEditModal = true;
     }
 
@@ -165,6 +170,7 @@ new class extends Component
             'password' => 'nullable|string|min:8',
             'gender' => 'nullable|in:male,female,other',
             'birth_date' => 'nullable|date|before_or_equal:today',
+            'membership_status' => 'required|in:member,non_member',
         ]);
 
         try {
@@ -175,6 +181,7 @@ new class extends Component
             $member->height = $this->height ?: null;
             $member->gender = $this->gender ?: null;
             $member->birth_date = $this->birth_date ?: null;
+            $member->membership_status = $this->membership_status;
             if ($this->password !== '') {
                 $member->password = Hash::make($this->password);
             }
@@ -386,6 +393,10 @@ new class extends Component
                                 <label class="mb-2 block text-sm font-semibold">Birth date</label>
                                 <input type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Membership status</label>
+                                <select wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
+                            </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
                             <button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button>
@@ -465,6 +476,10 @@ new class extends Component
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Birth date</label>
                                 <input type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Membership status</label>
+                                <select wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">

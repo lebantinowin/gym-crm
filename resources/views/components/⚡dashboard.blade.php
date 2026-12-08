@@ -77,11 +77,13 @@ new class extends Component
             ->limit(7)
             ->get(['users.name', 'attendance.date']);
 
-        $memberProfiles = User::where('role', 'user')->get(['gender', 'birth_date']);
+        $memberProfiles = User::where('role', 'user')->get(['gender', 'birth_date', 'membership_status']);
         $maleCount = $memberProfiles->where('gender', 'male')->count();
         $femaleCount = $memberProfiles->where('gender', 'female')->count();
         $otherGenderCount = $memberProfiles->where('gender', 'other')->count();
         $unknownGenderCount = $memberProfiles->whereNull('gender')->count();
+        $memberStatusCount = $memberProfiles->where('membership_status', 'member')->count();
+        $nonMemberStatusCount = $memberProfiles->where('membership_status', 'non_member')->count();
 
         $ageGroups = ['Under 18' => 0, '18–30' => 0, '31–45' => 0, '46+' => 0, 'Unknown' => 0];
         foreach ($memberProfiles as $member) {
@@ -117,6 +119,8 @@ new class extends Component
             'otherGenderCount' => $otherGenderCount,
             'unknownGenderCount' => $unknownGenderCount,
             'ageGroups' => $ageGroups,
+            'memberStatusCount' => $memberStatusCount,
+            'nonMemberStatusCount' => $nonMemberStatusCount,
         ];
     }
 };
@@ -134,9 +138,21 @@ new class extends Component
                 <div class="mb-4 flex items-center justify-between"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-users"></i></div><span class="flex items-center gap-1 text-xs font-semibold text-emerald-600"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Member indicator</span></div>
                 <div class="grid grid-cols-2 divide-x divide-slate-200"><div><p class="text-sm text-slate-500">Members</p><p class="mt-1 text-2xl font-bold">{{ $memberCount }}</p></div><div class="pl-5"><p class="text-sm text-slate-500">New · 7 days</p><p class="mt-1 text-2xl font-bold">{{ $newMembers7Days }}</p></div></div>
             </div>
-            <div class="rounded-xl border border-slate-200 bg-white p-5"><div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-calendar-check"></i></div><p class="text-sm text-slate-500">Today's attendance</p><p class="mt-1 text-2xl font-bold">{{ $todayAttendance }}</p></div>
-            <div class="rounded-xl border border-slate-200 bg-white p-5"><div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-dumbbell"></i></div><p class="text-sm text-slate-500">Training sessions</p><p class="mt-1 text-2xl font-bold">{{ $systemWorkoutCount }}</p></div>
-            <div class="rounded-xl border border-slate-200 bg-white p-5"><div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-chart-line"></i></div><p class="text-sm text-slate-500">Your attendance rate</p><p class="mt-1 text-2xl font-bold">{{ $attendanceRate }}%</p></div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <p class="mb-3 text-sm font-bold text-slate-700">Members by Gender</p>
+                <div class="flex items-center gap-4"><div class="h-20 w-20 shrink-0 rounded-full" style="background:{{ $genderGradient }}"></div><div class="space-y-1 text-xs"><p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-blue-600"></span>Male <strong class="ml-1">{{ $maleCount }}</strong></p><p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-pink-500"></span>Female <strong class="ml-1">{{ $femaleCount }}</strong></p><p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-violet-500"></span>Other <strong class="ml-1">{{ $otherGenderCount }}</strong></p></div></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <p class="mb-3 text-sm font-bold text-slate-700">Members by Age</p>
+                <div class="flex items-center gap-4"><div class="h-20 w-20 shrink-0 rounded-full" style="background:{{ $ageGradient }}"></div><div class="space-y-1 text-xs">@foreach($ageGroups as $label => $count)<p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full" style="background:{{ $ageColors[$loop->index] }}"></span>{{ $label }} <strong class="ml-1">{{ $count }}</strong></p>@endforeach</div></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+                <p class="mb-3 text-sm font-bold text-slate-700">Membership Status</p>
+                <div class="flex items-center gap-4"><div class="h-20 w-20 shrink-0 rounded-full" style="background:{{ $membershipGradient }}"></div><div class="space-y-2 text-xs"><p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Member <strong class="ml-1">{{ $memberStatusCount }}</strong></p><p class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-slate-400"></span>Non-member <strong class="ml-1">{{ $nonMemberStatusCount }}</strong></p></div></div>
+            </div>
         </div>
 
         <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
@@ -206,60 +222,6 @@ new class extends Component
             <section class="rounded-xl border border-slate-200 bg-white p-5">
                 <h2 class="mb-5 font-bold">Quick actions</h2>
                 <div class="space-y-3"><a href="{{ route('members') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-user-plus w-5 text-slate-500"></i>Manage members</a><a href="{{ route('pos') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-cash-register w-5 text-slate-500"></i>Open POS</a><a href="{{ route('attendance') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-calendar-check w-5 text-slate-500"></i>Record attendance</a></div>
-            </section>
-        </div>
-
-        @php
-            $genderTotal = max(1, $maleCount + $femaleCount + $otherGenderCount + $unknownGenderCount);
-            $malePct = round(($maleCount / $genderTotal) * 100, 1);
-            $femalePct = round(($femaleCount / $genderTotal) * 100, 1);
-            $otherPct = round(($otherGenderCount / $genderTotal) * 100, 1);
-            $unknownGenderPct = round(($unknownGenderCount / $genderTotal) * 100, 1);
-
-            $genderMaleEnd = $malePct;
-            $genderFemaleEnd = $malePct + $femalePct;
-            $genderOtherEnd = $genderFemaleEnd + $otherPct;
-
-            $genderGradient = $genderTotal === 1
-                ? 'conic-gradient(#1d4ed8 0 100%)'
-                : "conic-gradient(#2563eb 0 {$genderMaleEnd}%, #ec4899 {$genderMaleEnd}% {$genderFemaleEnd}%, #8b5cf6 {$genderFemaleEnd}% {$genderOtherEnd}%, #cbd5e1 {$genderOtherEnd}% 100%)";
-
-            $ageTotal = max(1, array_sum($ageGroups));
-            $ageColors = ['#2563eb', '#14b8a6', '#f59e0b', '#ef4444', '#cbd5e1'];
-            $ageStart = 0;
-            $ageSegments = [];
-            foreach (array_values($ageGroups) as $index => $count) {
-                $pct = round(($count / $ageTotal) * 100, 1);
-                $ageSegments[] = $ageColors[$index].' '.$ageStart.'% '.($ageStart + $pct).'%' ;
-                $ageStart += $pct;
-            }
-            $ageGradient = 'conic-gradient('.implode(', ', $ageSegments).')';
-        @endphp
-
-        <div class="mb-6 grid gap-6 lg:grid-cols-2">
-            <section class="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 class="mb-5 font-bold">Members by Gender</h2>
-                <div class="flex items-center justify-center gap-8">
-                    <div class="h-36 w-36 shrink-0 rounded-full border border-slate-100" style="background:{{ $genderGradient }}"></div>
-                    <div class="space-y-2 text-sm">
-                        <p class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-blue-600"></span><span class="text-slate-500">Male</span><strong class="ml-auto">{{ $maleCount }}</strong></p>
-                        <p class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-pink-500"></span><span class="text-slate-500">Female</span><strong class="ml-auto">{{ $femaleCount }}</strong></p>
-                        <p class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-violet-500"></span><span class="text-slate-500">Other</span><strong class="ml-auto">{{ $otherGenderCount }}</strong></p>
-                        <p class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-slate-300"></span><span class="text-slate-500">Unknown</span><strong class="ml-auto">{{ $unknownGenderCount }}</strong></p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 class="mb-5 font-bold">Members by Age</h2>
-                <div class="flex items-center justify-center gap-8">
-                    <div class="h-36 w-36 shrink-0 rounded-full border border-slate-100" style="background:{{ $ageGradient }}"></div>
-                    <div class="space-y-2 text-sm">
-                        @foreach($ageGroups as $label => $count)
-                            <p class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style="background:{{ $ageColors[$loop->index] }}"></span><span class="text-slate-500">{{ $label }}</span><strong class="ml-auto">{{ $count }}</strong></p>
-                        @endforeach
-                    </div>
-                </div>
             </section>
         </div>
     </div>
