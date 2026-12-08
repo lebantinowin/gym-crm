@@ -69,6 +69,14 @@ new class extends Component
         $settings = \App\Models\SystemSetting::allGrouped();
         $systemColor = $settings['system_color'] ?? '#1d4ed8';
 
+        $recentActivity = DB::table('attendance')
+            ->join('users', 'users.id', '=', 'attendance.user_id')
+            ->where('users.role', 'user')
+            ->where('attendance.attended', 1)
+            ->orderByDesc('attendance.date')
+            ->limit(7)
+            ->get(['users.name', 'attendance.date']);
+
         return [
             'user' => $user,
             'workouts' => $workouts,
@@ -84,6 +92,7 @@ new class extends Component
             'activityYear' => $activityYear,
             'monthLabels' => $monthLabels,
             'systemColor' => $systemColor,
+            'recentActivity' => $recentActivity,
         ];
     }
 };
@@ -103,6 +112,38 @@ new class extends Component
             <div class="rounded-xl border border-slate-200 bg-white p-5"><div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-chart-line"></i></div><p class="text-sm text-slate-500">Your attendance rate</p><p class="mt-1 text-2xl font-bold">{{ $attendanceRate }}%</p></div>
             <div class="rounded-xl border border-slate-200 bg-white p-5"><div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fa-solid fa-user-plus"></i></div><p class="text-sm text-slate-500">New members · 7 days</p><p class="mt-1 text-2xl font-bold">{{ $newMembers7Days }}</p></div>
         </div>
+
+        <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+            <div class="mb-5 flex items-center justify-between">
+                <h2 class="flex items-center gap-2 font-bold"><i class="fa-solid fa-calendar-days" style="color:{{ $systemColor }}"></i>Gym Activity</h2>
+                <span class="text-sm text-slate-500">{{ $activityYear }}</span>
+            </div>
+            @php $activityWeeks = ceil($gymActivity->count() / 7); $rgb = sscanf($systemColor, '#%02x%02x%02x'); @endphp
+            <div class="overflow-x-auto pb-1">
+                <div class="min-w-190">
+                    <div class="mb-2 ml-12 grid" style="grid-template-columns:repeat({{ $activityWeeks }}, minmax(12px, 1fr));">
+                        @for($week = 0; $week < $activityWeeks; $week++)<span class="text-[10px] text-slate-500">{{ $monthLabels[$week] ?? '' }}</span>@endfor
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="grid h-28 w-9 shrink-0 grid-rows-7 text-[10px] text-slate-500">
+                            <span></span><span class="flex items-center">Mon</span><span></span><span class="flex items-center">Wed</span><span></span><span class="flex items-center">Fri</span><span></span>
+                        </div>
+                        <div class="grid flex-1 gap-1" style="grid-template-columns:repeat({{ $activityWeeks }}, minmax(12px, 1fr));grid-template-rows:repeat(7, 14px);grid-auto-flow:column;">
+                            @foreach($gymActivity as $day)
+                                @php
+                                    $level = 0;
+                                    if ($day['count'] > 0) { $ratio = $day['count'] / $activityMax; $level = $ratio <= 0.25 ? 1 : ($ratio <= 0.5 ? 2 : ($ratio <= 0.75 ? 3 : 4)); }
+                                    $alphas = [0, 0.28, 0.48, 0.72, 1];
+                                    $background = $day['inYear'] ? ($level === 0 ? '#eef2f7' : "rgba({$rgb[0]}, {$rgb[1]}, {$rgb[2]}, {$alphas[$level]})") : '#f8fafc';
+                                @endphp
+                                <div class="rounded-[3px] border border-slate-100/60" style="background:{{ $background }}" title="{{ $day['label'] }}: {{ $day['count'] }} customer{{ $day['count'] === 1 ? '' : 's' }}"></div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center justify-end gap-2 text-xs text-slate-500"><span>Less</span>@for($level = 0; $level <= 4; $level++)@php $alphas = [0, 0.28, 0.48, 0.72, 1]; $legendBackground = $level === 0 ? '#eef2f7' : "rgba({$rgb[0]}, {$rgb[1]}, {$rgb[2]}, {$alphas[$level]})"; @endphp<span class="h-3 w-3 rounded-[3px]" style="background:{{ $legendBackground }}"></span>@endfor<span>More</span></div>
+                </div>
+            </div>
+        </section>
 
         <div class="mb-6 grid gap-6 lg:grid-cols-2">
             <section class="rounded-xl border border-slate-200 bg-white p-5">
@@ -127,11 +168,11 @@ new class extends Component
 
         <div class="grid gap-6 xl:grid-cols-3">
             <section class="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-2">
-                <div class="mb-5 flex items-center justify-between"><h2 class="font-bold">Recent training</h2><a href="{{ route('workouts') }}" class="text-sm font-semibold text-slate-500 hover:text-slate-900">View all</a></div>
-                @forelse($workouts as $workout)
-                    <div class="mb-3 flex items-center justify-between rounded-lg border border-slate-100 p-4"><div><p class="font-semibold">{{ $workout->type }}</p><p class="mt-1 text-xs text-slate-500">{{ $workout->date->format('M d, Y') }} · {{ $workout->duration }} min</p></div><span class="text-sm font-bold text-slate-600">{{ $workout->calories_burned ?: 0 }} kcal</span></div>
+                <div class="mb-5 flex items-center justify-between"><h2 class="font-bold">Recent Activity</h2><a href="{{ route('attendance') }}" class="text-sm font-semibold text-slate-500 hover:text-slate-900">View all</a></div>
+                @forelse($recentActivity as $activity)
+                    <div class="mb-3 flex items-center justify-between rounded-lg border border-slate-100 p-4"><div><p class="font-semibold">{{ $activity->name }}</p><p class="mt-1 text-xs text-slate-500">Gym session completed</p></div><span class="text-sm font-bold text-slate-600">{{ \Illuminate\Support\Carbon::parse($activity->date)->format('M d, Y') }}</span></div>
                 @empty
-                    <p class="rounded-lg border border-dashed p-10 text-center text-sm text-slate-400">No training records.</p>
+                    <p class="rounded-lg border border-dashed p-10 text-center text-sm text-slate-400">No recent customer activity.</p>
                 @endforelse
             </section>
             <section class="rounded-xl border border-slate-200 bg-white p-5">
@@ -139,61 +180,5 @@ new class extends Component
                 <div class="space-y-3"><a href="{{ route('members') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-user-plus w-5 text-slate-500"></i>Manage members</a><a href="{{ route('pos') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-cash-register w-5 text-slate-500"></i>Open POS</a><a href="{{ route('attendance') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-calendar-check w-5 text-slate-500"></i>Record attendance</a></div>
             </section>
         </div>
-
-        <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
-            <div class="mb-5 flex items-center justify-between">
-                <h2 class="flex items-center gap-2 font-bold"><i class="fa-solid fa-calendar-days" style="color:{{ $systemColor }}"></i>Gym Activity</h2>
-                <span class="text-sm text-slate-500">{{ $activityYear }}</span>
-            </div>
-
-            @php
-                $activityWeeks = ceil($gymActivity->count() / 7);
-                $rgb = sscanf($systemColor, '#%02x%02x%02x');
-            @endphp
-
-            <div class="overflow-x-auto pb-1">
-                <div class="min-w-190">
-                    <div class="mb-2 ml-12 grid" style="grid-template-columns:repeat({{ $activityWeeks }}, minmax(12px, 1fr));">
-                        @for($week = 0; $week < $activityWeeks; $week++)
-                            <span class="text-[10px] text-slate-500">{{ $monthLabels[$week] ?? '' }}</span>
-                        @endfor
-                    </div>
-
-                    <div class="flex gap-3">
-                        <div class="grid h-28 w-9 shrink-0 grid-rows-7 text-[10px] text-slate-500">
-                            <span></span><span class="flex items-center">Mon</span><span></span><span class="flex items-center">Wed</span><span></span><span class="flex items-center">Fri</span><span></span>
-                        </div>
-                        <div class="grid flex-1 gap-1" style="grid-template-columns:repeat({{ $activityWeeks }}, minmax(12px, 1fr));grid-template-rows:repeat(7, 14px);grid-auto-flow:column;">
-                            @foreach($gymActivity as $day)
-                                @php
-                                    $level = 0;
-                                    if ($day['count'] > 0) {
-                                        $ratio = $day['count'] / $activityMax;
-                                        $level = $ratio <= 0.25 ? 1 : ($ratio <= 0.5 ? 2 : ($ratio <= 0.75 ? 3 : 4));
-                                    }
-                                    $alphas = [0, 0.28, 0.48, 0.72, 1];
-                                    $background = $day['inYear']
-                                        ? ($level === 0 ? '#eef2f7' : "rgba({$rgb[0]}, {$rgb[1]}, {$rgb[2]}, {$alphas[$level]})")
-                                        : '#f8fafc';
-                                @endphp
-                                <div class="rounded-[3px] border border-slate-100/60" style="background:{{ $background }}" title="{{ $day['label'] }}: {{ $day['count'] }} customer{{ $day['count'] === 1 ? '' : 's' }}"></div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="mt-3 flex items-center justify-end gap-2 text-xs text-slate-500">
-                        <span>Less</span>
-                        @for($level = 0; $level <= 4; $level++)
-                            @php
-                                $alphas = [0, 0.28, 0.48, 0.72, 1];
-                                $legendBackground = $level === 0 ? '#eef2f7' : "rgba({$rgb[0]}, {$rgb[1]}, {$rgb[2]}, {$alphas[$level]})";
-                            @endphp
-                            <span class="h-3 w-3 rounded-[3px]" style="background:{{ $legendBackground }}"></span>
-                        @endfor
-                        <span>More</span>
-                    </div>
-                </div>
-            </div>
-        </section>
     </div>
 </x-layouts.app>
