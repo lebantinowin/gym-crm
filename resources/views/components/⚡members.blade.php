@@ -128,6 +128,10 @@ new class extends Component
 
     public function viewMember(int $id): void
     {
+        $this->showCreateModal = false;
+        $this->showEditModal = false;
+        $this->showDeleteModal = false;
+
         if (! User::where('id', $id)->where('role', 'user')->exists()) {
             session()->flash('error', 'Member not found.');
             $this->showViewModal = false;
@@ -150,6 +154,10 @@ new class extends Component
 
     public function editMember(int $id): void
     {
+        $this->showCreateModal = false;
+        $this->showViewModal = false;
+        $this->showDeleteModal = false;
+
         $member = User::findOrFail($id);
         $this->memberId = $member->id;
         $this->name = $member->name;
@@ -205,6 +213,10 @@ new class extends Component
 
     public function confirmDelete(int $id): void
     {
+        $this->showCreateModal = false;
+        $this->showViewModal = false;
+        $this->showEditModal = false;
+
         $member = User::findOrFail($id);
         $this->memberId = $member->id;
         $this->deleteName = $member->name;
@@ -322,13 +334,13 @@ new class extends Component
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-1">
-                                        <button type="button" wire:key="view-member-{{ $member->id }}" wire:click="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View">
+                                        <button type="button" wire:key="view-member-{{ $member->id }}" wire:click.prevent="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View">
                                             <i class="fa-solid fa-eye mr-1"></i>View
                                         </button>
-                                        <button type="button" wire:key="edit-member-{{ $member->id }}" wire:click="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit">
+                                        <button type="button" wire:key="edit-member-{{ $member->id }}" wire:click.prevent="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit">
                                             <i class="fa-solid fa-pen mr-1"></i>Edit
                                         </button>
-                                        <button type="button" wire:key="delete-member-{{ $member->id }}" wire:click="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete">
+                                        <button type="button" wire:key="delete-member-{{ $member->id }}" wire:click.prevent="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete">
                                             <i class="fa-solid fa-trash mr-1"></i>Delete
                                         </button>
                                     </div>
@@ -509,7 +521,7 @@ new class extends Component
                             <i class="fa-solid fa-trash"></i>
                         </div>
                         <h2 class="text-lg font-bold">Delete member?</h2>
-                        <p class="mt-2 text-sm text-slate-500">This permanently removes <strong>{{ $deleteName }}</strong> and their related records.</p>
+                        <p class="mt-2 text-sm text-slate-500">Move <strong>{{ $deleteName }}</strong> to the Recycle Bin? You can restore this member later.</p>
                     </div>
                     <div class="flex justify-end gap-2 border-t px-6 py-4">
                         <button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Cancel</button>
