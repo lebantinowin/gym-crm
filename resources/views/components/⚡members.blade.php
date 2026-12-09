@@ -43,6 +43,21 @@ new class extends Component
     public string $viewBirthDate = '';
     public string $viewMembershipStatus = 'member';
 
+    public function mount(): void
+    {
+        $viewId = (int) request('view', 0);
+        $editId = (int) request('edit', 0);
+        $deleteId = (int) request('delete', 0);
+
+        if ($viewId) {
+            $this->viewMember($viewId);
+        } elseif ($editId) {
+            $this->editMember($editId);
+        } elseif ($deleteId) {
+            $this->confirmDelete($deleteId);
+        }
+    }
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -334,15 +349,9 @@ new class extends Component
                                 </td>
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-1">
-                                        <button type="button" wire:key="view-member-{{ $member->id }}" wire:click.prevent="viewMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View">
-                                            <i class="fa-solid fa-eye mr-1"></i>View
-                                        </button>
-                                        <button type="button" wire:key="edit-member-{{ $member->id }}" wire:click.prevent="editMember({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit">
-                                            <i class="fa-solid fa-pen mr-1"></i>Edit
-                                        </button>
-                                        <button type="button" wire:key="delete-member-{{ $member->id }}" wire:click.prevent="confirmDelete({{ $member->id }})" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete">
-                                            <i class="fa-solid fa-trash mr-1"></i>Delete
-                                        </button>
+                                        <a href="{{ route('members') }}?view={{ $member->id }}" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100" title="View"><i class="fa-solid fa-eye mr-1"></i>View</a>
+                                        <a href="{{ route('members') }}?edit={{ $member->id }}" class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" title="Edit"><i class="fa-solid fa-pen mr-1"></i>Edit</a>
+                                        <a href="{{ route('members') }}?delete={{ $member->id }}" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50" title="Delete"><i class="fa-solid fa-trash mr-1"></i>Delete</a>
                                     </div>
                                 </td>
                             </tr>
@@ -371,9 +380,9 @@ new class extends Component
                 <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl">
                     <div class="flex items-center justify-between border-b px-6 py-4">
                         <h2 class="font-bold">Add member</h2>
-                        <button wire:click="closeModals" class="text-slate-400 hover:text-slate-700">
+                        <a href="{{ route('members') }}" class="text-slate-400 hover:text-slate-700">
                             <i class="fa-solid fa-xmark"></i>
-                        </button>
+                        </a>
                     </div>
                     <form wire:submit="createMember" class="space-y-4 p-6">
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -418,7 +427,7 @@ new class extends Component
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
-                            <button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button>
+                            <a href="{{ route('members') }}" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</a>
                             <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Create member</button>
                         </div>
                     </form>
@@ -431,7 +440,9 @@ new class extends Component
                 <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
                     <div class="flex items-center justify-between border-b px-6 py-4">
                         <h2 class="font-bold">Member details</h2>
-                        <button wire:click="closeModals"><i class="fa-solid fa-xmark"></i></button>
+                        <a href="{{ route('members') }}" class="text-slate-400 hover:text-slate-700">
+                            <i class="fa-solid fa-xmark"></i>
+                        </a>
                     </div>
                     <div class="space-y-4 p-6">
                         <div class="rounded-lg bg-slate-50 p-4">
@@ -448,7 +459,7 @@ new class extends Component
                             <div><dt class="text-slate-500">Last login</dt><dd class="mt-1 font-semibold">{{ $viewLastLogin }}</dd></div>
                         </dl>
                     </div>
-                    <div class="flex justify-end border-t px-6 py-4"><button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Close</button></div>
+                    <div class="flex justify-end border-t px-6 py-4"><a href="{{ route('members') }}" class="rounded-lg border px-4 py-2 text-sm font-semibold">Close</a></div>
                 </div>
             </div>
         @endif
@@ -458,9 +469,7 @@ new class extends Component
                 <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl">
                     <div class="flex items-center justify-between border-b px-6 py-4">
                         <h2 class="font-bold">Edit member</h2>
-                        <button wire:click="closeModals">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                        <a href="{{ route('members') }}"><i class="fa-solid fa-xmark"></i></a>
                     </div>
                     <form wire:submit="updateMember" class="space-y-4 p-6">
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -505,7 +514,7 @@ new class extends Component
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
-                            <button type="button" wire:click="closeModals" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button>
+                            <a href="{{ route('members') }}" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</a>
                             <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Save changes</button>
                         </div>
                     </form>
@@ -524,7 +533,7 @@ new class extends Component
                         <p class="mt-2 text-sm text-slate-500">Move <strong>{{ $deleteName }}</strong> to the Recycle Bin? You can restore this member later.</p>
                     </div>
                     <div class="flex justify-end gap-2 border-t px-6 py-4">
-                        <button wire:click="closeModals" class="rounded-lg border px-4 py-2 text-sm font-semibold">Cancel</button>
+                        <a href="{{ route('members') }}" class="rounded-lg border px-4 py-2 text-sm font-semibold">Cancel</a>
                         <button wire:click="deleteMember" wire:loading.attr="disabled" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">Delete</button>
                     </div>
                 </div>
