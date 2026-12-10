@@ -89,6 +89,20 @@
                 </div>
             </div>
         </div>
+
+        @if(session('success') || session('error'))
+            @php
+                $actionMessage = session('success') ?: session('error');
+                $actionSuccess = (bool) session('success');
+            @endphp
+            <div id="actionNoticeModal" class="fixed right-6 top-20 z-200 w-[calc(100%-3rem)] max-w-sm rounded-xl border bg-white p-4 shadow-2xl" role="alert">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $actionSuccess ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600' }}"><i class="fa-solid {{ $actionSuccess ? 'fa-circle-check' : 'fa-circle-exclamation' }}"></i></div>
+                    <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-900">{{ $actionSuccess ? 'Success' : 'Action failed' }}</p><p class="mt-1 text-sm text-slate-500">{{ $actionMessage }}</p></div>
+                    <button type="button" id="closeActionNotice" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+        @endif
     </div>
 @endauth
 
@@ -132,6 +146,18 @@ document.getElementById('logoutForm')?.addEventListener('submit', function () {
     document.getElementById('confirmLogout').disabled = true;
     document.getElementById('confirmLogoutLabel').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Signing out...</span>';
 });
+
+const actionNotice = document.getElementById('actionNoticeModal');
+if (actionNotice) {
+    const hideNotice = () => {
+        actionNotice.style.opacity = '0';
+        actionNotice.style.transform = 'translateY(-8px)';
+        setTimeout(() => actionNotice.remove(), 180);
+    };
+    actionNotice.style.transition = 'opacity 180ms ease, transform 180ms ease';
+    document.getElementById('closeActionNotice')?.addEventListener('click', hideNotice);
+    setTimeout(hideNotice, 5000);
+}
 </script>
 @livewireScripts
 </body>

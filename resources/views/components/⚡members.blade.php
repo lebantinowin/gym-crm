@@ -5,10 +5,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 
 new class extends Component
 {
     use WithPagination;
+    use WithFileUploads;
 
     public string $search = '';
     public int $perPage = 10;
@@ -42,6 +44,8 @@ new class extends Component
     public string $viewGender = '';
     public string $viewBirthDate = '';
     public string $viewMembershipStatus = 'member';
+
+    public $profilePicture;
 
     public function mount(): void
     {
@@ -96,7 +100,7 @@ new class extends Component
 
     public function openCreate(): void
     {
-        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date', 'membership_status']);
+        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date', 'membership_status', 'profilePicture']);
         $this->membership_status = 'member';
         $this->showCreateModal = true;
     }
@@ -113,9 +117,12 @@ new class extends Component
             'gender' => 'nullable|in:male,female,other',
             'birth_date' => 'nullable|date|before_or_equal:today',
             'membership_status' => 'required|in:member,non_member',
+            'profilePicture' => 'nullable|image|max:2048',
         ]);
 
         try {
+            $profilePicturePath = $this->profilePicture ? $this->profilePicture->store('profile_pictures', 'public') : 'default.png';
+
             User::create([
                 'name' => $this->name,
                 'email' => $this->email,
@@ -125,7 +132,7 @@ new class extends Component
                 'fitness_goal' => $this->fitness_goal ?: null,
                 'weight' => $this->weight ?: null,
                 'height' => $this->height ?: null,
-                'profile_picture' => 'default.png',
+                'profile_picture' => $profilePicturePath,
                 'coach_style' => 'balanced',
                 'gender' => $this->gender ?: null,
                 'birth_date' => $this->birth_date ?: null,
@@ -137,7 +144,7 @@ new class extends Component
         }
 
         $this->showCreateModal = false;
-        $this->reset(['name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date']);
+        $this->reset(['memberId', 'name', 'email', 'password', 'fitness_goal', 'weight', 'height', 'gender', 'birth_date', 'membership_status', 'profilePicture']);
         session()->flash('success', 'Member created successfully.');
     }
 
@@ -201,6 +208,7 @@ new class extends Component
             'gender' => 'nullable|in:male,female,other',
             'birth_date' => 'nullable|date|before_or_equal:today',
             'membership_status' => 'required|in:member,non_member',
+            'profilePicture' => 'nullable|image|max:2048',
         ]);
 
         try {
@@ -214,6 +222,13 @@ new class extends Component
             $member->membership_status = $this->membership_status;
             if ($this->password !== '') {
                 $member->password = Hash::make($this->password);
+            }
+            if ($this->profilePicture) {
+                // Delete old profile picture if not the default one
+                if ($member->profile_picture !== 'default.png') {
+                    \Storage::disk('public')->delete($member->profile_picture);
+                }
+                $member->profile_picture = $this->profilePicture->store('profile_pictures', 'public');
             }
             $member->save();
         } catch (\Exception $e) {
@@ -341,8 +356,14 @@ new class extends Component
                         @forelse($members as $member)
                             <tr class="hover:bg-slate-50">
                                 <td class="px-5 py-4">
-                                    <p class="font-semibold text-slate-900">{{ $member->name }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $member->email }}</p>
+                                    <div class="flex items-center gap-3">
+                                        @if($member->profile_picture && $member->profile_picture !== 'default.png')
+                                            <img src="{{ asset('storage/'.$member->profile_picture) }}" class="h-10 w-10 rounded-full object-cover" alt="{{ $member->name }}">
+                                        @else
+                                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">{{ strtoupper(substr($member->name, 0, 1)) }}</div>
+                                        @endif
+                                        <div><p class="font-semibold text-slate-900">{{ $member->name }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $member->email }}</p></div>
+                                    </div>
                                 </td>
                                 <td class="px-5 py-4">
                                     <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Active</span>
@@ -384,7 +405,7 @@ new class extends Component
                             <i class="fa-solid fa-xmark"></i>
                         </a>
                     </div>
-                    <form wire:submit="createMember" class="space-y-4 p-6">
+                    <form wire:submit="createMember" class="space-y-4 p-6" enctype="multipart/form-data">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Name</label>
@@ -425,6 +446,11 @@ new class extends Component
                                 <label class="mb-2 block text-sm font-semibold">Membership status</label>
                                 <select wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
                             </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Profile picture</label>
+                                <input type="file" wire:model="profilePicture" class="w-full rounded-lg border px-3 py-2.5">
+                                @error('profilePicture')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">
                             <a href="{{ route('members') }}" class="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</a>
@@ -445,9 +471,14 @@ new class extends Component
                         </a>
                     </div>
                     <div class="space-y-4 p-6">
-                        <div class="rounded-lg bg-slate-50 p-4">
-                            <p class="font-bold text-slate-900">{{ $viewName }}</p>
-                            <p class="text-sm text-slate-500">{{ $viewEmail }}</p>
+                        <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-4">
+                            @php $viewProfile = User::find($memberId)?->profile_picture; @endphp
+                            @if($viewProfile && $viewProfile !== 'default.png')
+                                <img src="{{ asset('storage/'.$viewProfile) }}" class="h-14 w-14 rounded-full object-cover" alt="{{ $viewName }}">
+                            @else
+                                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200 text-lg font-bold text-slate-600">{{ strtoupper(substr($viewName, 0, 1)) }}</div>
+                            @endif
+                            <div><p class="font-bold text-slate-900">{{ $viewName }}</p><p class="text-sm text-slate-500">{{ $viewEmail }}</p></div>
                         </div>
                         <dl class="grid grid-cols-2 gap-4 text-sm">
                             <div><dt class="text-slate-500">Fitness goal</dt><dd class="mt-1 font-semibold">{{ $viewFitnessGoal ?: 'General fitness' }}</dd></div>
@@ -471,7 +502,7 @@ new class extends Component
                         <h2 class="font-bold">Edit member</h2>
                         <a href="{{ route('members') }}"><i class="fa-solid fa-xmark"></i></a>
                     </div>
-                    <form method="POST" action="{{ route('members.update', $memberId) }}" class="space-y-4 p-6">
+                    <form method="POST" action="{{ route('members.update', $memberId) }}" enctype="multipart/form-data" class="space-y-4 p-6">
                         @csrf
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
@@ -512,6 +543,11 @@ new class extends Component
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Membership status</label>
                                 <select name="membership_status" wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold">Profile picture</label>
+                                <input type="file" name="profile_picture" accept="image/*" wire:model="profilePicture" class="w-full rounded-lg border px-3 py-2.5">
+                                @error('profilePicture')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">

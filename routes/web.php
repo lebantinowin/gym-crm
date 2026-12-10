@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return Auth::check()
@@ -53,6 +54,7 @@ Route::middleware('auth')->group(function () {
             'gender' => 'nullable|in:male,female,other',
             'birth_date' => 'nullable|date|before_or_equal:today',
             'membership_status' => 'required|in:member,non_member',
+            'profile_picture' => 'nullable|image|max:2048',
         ]);
 
         $member->name = $data['name'];
@@ -66,6 +68,13 @@ Route::middleware('auth')->group(function () {
 
         if (! empty($data['password'])) {
             $member->password = Illuminate\Support\Facades\Hash::make($data['password']);
+        }
+
+        if (request()->hasFile('profile_picture')) {
+            if ($member->profile_picture && $member->profile_picture !== 'default.png') {
+                Storage::disk('public')->delete($member->profile_picture);
+            }
+            $member->profile_picture = request()->file('profile_picture')->store('profile_pictures', 'public');
         }
 
         $member->save();
