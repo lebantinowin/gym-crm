@@ -471,46 +471,47 @@ new class extends Component
                         <h2 class="font-bold">Edit member</h2>
                         <a href="{{ route('members') }}"><i class="fa-solid fa-xmark"></i></a>
                     </div>
-                    <form wire:submit="updateMember" class="space-y-4 p-6">
+                    <form method="POST" action="{{ route('members.update', $memberId) }}" class="space-y-4 p-6">
+                        @csrf
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Name</label>
-                                <input wire:model="name" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="name" wire:model="name" class="w-full rounded-lg border px-3 py-2.5">
                                 @error('name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Email</label>
-                                <input type="email" wire:model="email" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="email" type="email" wire:model="email" class="w-full rounded-lg border px-3 py-2.5">
                                 @error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">New password</label>
-                                <input type="password" wire:model="password" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="password" type="password" wire:model="password" class="w-full rounded-lg border px-3 py-2.5">
                                 <p class="mt-1 text-xs text-slate-400">Leave blank to keep current password.</p>
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Fitness goal</label>
-                                <input wire:model="fitness_goal" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="fitness_goal" wire:model="fitness_goal" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Weight (kg)</label>
-                                <input type="number" wire:model="weight" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="weight" type="number" wire:model="weight" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Height (cm)</label>
-                                <input type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="height" type="number" wire:model="height" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Gender</label>
-                                <select wire:model="gender" class="w-full rounded-lg border px-3 py-2.5"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+                                <select name="gender" wire:model="gender" class="w-full rounded-lg border px-3 py-2.5"><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Birth date</label>
-                                <input type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
+                                <input name="birth_date" type="date" wire:model="birth_date" class="w-full rounded-lg border px-3 py-2.5">
                             </div>
                             <div>
                                 <label class="mb-2 block text-sm font-semibold">Membership status</label>
-                                <select wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
+                                <select name="membership_status" wire:model="membership_status" class="w-full rounded-lg border px-3 py-2.5"><option value="member">Member</option><option value="non_member">Non-member</option></select>
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 border-t pt-4">

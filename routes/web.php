@@ -39,4 +39,37 @@ Route::middleware('auth')->group(function () {
         Route::view('/settings', 'pages.admin.settings')->name('settings');
         Route::view('/users', 'pages.members')->name('users');
     });
+
+    Route::post('/members/{member}/update', function (App\Models\User $member) {
+        abort_unless($member->role === 'user', 404);
+
+        $data = request()->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:100|unique:users,email,'.$member->id,
+            'password' => 'nullable|string|min:8',
+            'fitness_goal' => 'nullable|string|max:255',
+            'weight' => 'nullable|numeric|min:1|max:999',
+            'height' => 'nullable|numeric|min:1|max:999',
+            'gender' => 'nullable|in:male,female,other',
+            'birth_date' => 'nullable|date|before_or_equal:today',
+            'membership_status' => 'required|in:member,non_member',
+        ]);
+
+        $member->name = $data['name'];
+        $member->email = $data['email'];
+        $member->fitness_goal = $data['fitness_goal'] ?: null;
+        $member->weight = $data['weight'] ?: null;
+        $member->height = $data['height'] ?: null;
+        $member->gender = $data['gender'] ?: null;
+        $member->birth_date = $data['birth_date'] ?: null;
+        $member->membership_status = $data['membership_status'];
+
+        if (! empty($data['password'])) {
+            $member->password = Illuminate\Support\Facades\Hash::make($data['password']);
+        }
+
+        $member->save();
+
+        return redirect()->route('members')->with('success', 'Member updated successfully.');
+    })->name('members.update');
 });
